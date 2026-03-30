@@ -1,0 +1,189 @@
+import { db, schema } from "./index";
+import { desc, eq, sql, count } from "drizzle-orm";
+import type { Tool, Review, Reviewer, NewsArticle, SentimentSource } from "../data";
+
+// Reviewers are static — they're the panel personas
+import { reviewers, getReviewerAvatar, getToolIcon } from "../data";
+export { reviewers, getReviewerAvatar, getToolIcon };
+
+/** Map DB review JSON back to typed Review objects */
+function mapReviews(raw: unknown): Review[] {
+  const arr = raw as {
+    reviewerId: string;
+    reviewerName: string;
+    reviewerRole: string;
+    reviewerAvatar: string;
+    verdict: "ship" | "skip";
+    take: string;
+  }[];
+  return arr.map((r) => ({
+    reviewer: {
+      id: r.reviewerId,
+      name: r.reviewerName,
+      role: r.reviewerRole,
+      avatar: r.reviewerAvatar,
+      style: "",
+    },
+    verdict: r.verdict,
+    take: r.take,
+  }));
+}
+
+/** Get all tools ordered by date */
+export async function getTools(): Promise<Tool[]> {
+  const rows = await db
+    .select()
+    .from(schema.tools)
+    .orderBy(desc(schema.tools.date));
+  return rows.map((row) => ({
+    slug: row.slug,
+    name: row.name,
+    tagline: row.tagline,
+    url: row.url,
+    category: row.category,
+    date: row.date,
+    summary: row.summary,
+    pricing: row.pricing,
+    videoUrl: row.videoUrl ?? undefined,
+    sentiment: (row.sentiment as SentimentSource[] | null) ?? undefined,
+    reviews: mapReviews(row.reviews),
+  }));
+}
+
+/** Get a single tool by slug */
+export async function getToolBySlug(slug: string): Promise<Tool | null> {
+  const rows = await db
+    .select()
+    .from(schema.tools)
+    .where(eq(schema.tools.slug, slug))
+    .limit(1);
+  if (rows.length === 0) return null;
+  const row = rows[0];
+  return {
+    slug: row.slug,
+    name: row.name,
+    tagline: row.tagline,
+    url: row.url,
+    category: row.category,
+    date: row.date,
+    summary: row.summary,
+    pricing: row.pricing,
+    videoUrl: row.videoUrl ?? undefined,
+    sentiment: (row.sentiment as SentimentSource[] | null) ?? undefined,
+    reviews: mapReviews(row.reviews),
+  };
+}
+
+/** Get tools in the same category (excluding a given slug) */
+export async function getRelatedTools(category: string, excludeSlug: string): Promise<Tool[]> {
+  const rows = await db
+    .select()
+    .from(schema.tools)
+    .where(eq(schema.tools.category, category))
+    .orderBy(desc(schema.tools.date));
+  return rows
+    .filter((r) => r.slug !== excludeSlug)
+    .map((row) => ({
+      slug: row.slug,
+      name: row.name,
+      tagline: row.tagline,
+      url: row.url,
+      category: row.category,
+      date: row.date,
+      summary: row.summary,
+      pricing: row.pricing,
+      reviews: mapReviews(row.reviews),
+    }));
+}
+
+/** Get all news articles ordered by date */
+export async function getNewsArticles(): Promise<NewsArticle[]> {
+  const rows = await db
+    .select()
+    .from(schema.newsArticles)
+    .orderBy(desc(schema.newsArticles.date));
+  return rows.map((row) => mapNewsRow(row));
+}
+
+/** Get a single news article by slug */
+export async function getNewsArticleBySlug(slug: string): Promise<NewsArticle | null> {
+  const rows = await db
+    .select()
+    .from(schema.newsArticles)
+    .where(eq(schema.newsArticles.slug, slug))
+    .limit(1);
+  if (rows.length === 0) return null;
+  return mapNewsRow(rows[0]);
+}
+
+function mapNewsRow(row: typeof schema.newsArticles.$inferSelect): NewsArticle {
+  const takes = row.takes as {
+    reviewerId: string;
+    reviewerName: string;
+    reviewerRole: string;
+    reviewerAvatar: string;
+    take: string;
+  }[];
+  return {
+    slug: row.slug,
+    title: row.title,
+    source: row.source,
+    sourceUrl: row.sourceUrl,
+    tag: row.tag,
+    date: row.date,
+    time: "", // not stored in DB, display date instead
+    summary: row.summary,
+    body: row.body,
+    takes: takes.map((t) => ({
+      reviewer: {
+        id: t.reviewerId,
+        name: t.reviewerName,
+        role: t.reviewerRole,
+        avatar: t.reviewerAvatar,
+        style: "",
+      },
+      take: t.take,
+    })),
+  };
+}
+
+/** Get admin stats from real DB data */
+export async function getAdminStats() {
+  const [toolCount] = await db.select({ count: count() }).from(schema.tools);
+  const [articleCount] = await db.select({ count: count() }).from(schema.newsArticles);
+  const [userCount] = await db.select({ count: count() }).from(schema.users);
+  const [commentCount] = await db.select({ count: count() }).from(schema.comments);
+  const [submissionCount] = await db.select({ count: count() }).from(schema.submissions);
+  const [pendingCount] = await db
+    .select({ count: count() })
+    .from(schema.submissions)
+    .where(eq(schema.submissions.status, "pending"));
+
+  return {
+    totalTools: toolCount.count,
+    totalArticles: articleCount.count,
+    totalUsers: userCount.count,
+    totalComments: commentCount.count,
+    totalSubmissions: submissionCount.count,
+    pendingSubmissions: pendingCount.count,
+  };
+}
+
+/** Get pending submissions for admin */
+export async function getPendingSubmissions() {
+  return db
+    .select()
+    .from(schema.submissions)
+    .where(eq(schema.submissions.status, "pending"))
+    .orderBy(desc(schema.submissions.createdAt))
+    .limit(20);
+}
+
+/** Get recent comments for admin */
+export async function getRecentComments() {
+  return db
+    .select()
+    .from(schema.comments)
+    .orderBy(desc(schema.comments.createdAt))
+    .limit(20);
+}
