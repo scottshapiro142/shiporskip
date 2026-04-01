@@ -1,5 +1,5 @@
 import { db, schema } from "./index";
-import { desc, eq, sql, count } from "drizzle-orm";
+import { desc, eq, sql, count, gte } from "drizzle-orm";
 import type { Tool, Review, Reviewer, NewsArticle, SentimentSource } from "../data";
 
 // Reviewers are static — they're the panel personas
@@ -29,6 +29,12 @@ function mapReviews(raw: unknown): Review[] {
   }));
 }
 
+/** Get latest tools (5 for hero + 20 for list) */
+export async function getLatestTools(): Promise<Tool[]> {
+  const all = await getTools();
+  return all.slice(0, 25);
+}
+
 /** Get all tools ordered by date */
 export async function getTools(): Promise<Tool[]> {
   const rows = await db
@@ -45,6 +51,7 @@ export async function getTools(): Promise<Tool[]> {
     summary: row.summary,
     pricing: row.pricing,
     videoUrl: row.videoUrl ?? undefined,
+    aiType: row.aiType,
     sentiment: (row.sentiment as SentimentSource[] | null) ?? undefined,
     reviews: mapReviews(row.reviews),
   }));
@@ -186,4 +193,50 @@ export async function getRecentComments() {
     .from(schema.comments)
     .orderBy(desc(schema.comments.createdAt))
     .limit(20);
+}
+
+/** Get news articles from the last N days (for dedup) */
+export async function getRecentNewsArticles(days: number = 7): Promise<{ slug: string; title: string; date: string }[]> {
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - days);
+  const cutoffStr = cutoff.toISOString().split("T")[0];
+  const rows = await db
+    .select({ slug: schema.newsArticles.slug, title: schema.newsArticles.title, date: schema.newsArticles.date })
+    .from(schema.newsArticles)
+    .where(gte(schema.newsArticles.date, cutoffStr))
+    .orderBy(desc(schema.newsArticles.date));
+  return rows;
+}
+
+/** Get tools from the last N days (for dedup) */
+export async function getRecentTools(days: number = 7): Promise<{ slug: string; name: string; date: string }[]> {
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - days);
+  const cutoffStr = cutoff.toISOString().split("T")[0];
+  const rows = await db
+    .select({ slug: schema.tools.slug, name: schema.tools.name, date: schema.tools.date })
+    .from(schema.tools)
+    .where(gte(schema.tools.date, cutoffStr))
+    .orderBy(desc(schema.tools.date));
+  return rows;
+}
+
+/** Get all existing slugs for dedup */
+export async function getAllSlugs(): Promise<{ newsSlugs: string[]; toolSlugs: string[] }> {
+  const newsRows = await db.select({ slug: schema.newsArticles.slug }).from(schema.newsArticles);
+  const toolRows = await db.select({ slug: schema.tools.slug }).from(schema.tools);
+  return {
+    newsSlugs: newsRows.map((r) => r.slug),
+    toolSlugs: toolRows.map((r) => r.slug),
+  };
+}
+
+/** Insert a news article */
+export async function insertNewsArticle(article: typeof schema.newsArticles.$inferInsert) {
+  return db.insert(schema.newsArticles).values(article).onConflictDoNothing();
+}
+
+/** Insert a tool */
+export async function insertTool(tool: typeof schema.tools.$inferInsert) {
+  return db.insert(schema.tools).values(tool).onConflictDoNothing();
 }
