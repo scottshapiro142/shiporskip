@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 import { auth } from "@clerk/nextjs/server";
 
 export async function GET(request: Request) {
@@ -31,9 +31,17 @@ export async function GET(request: Request) {
           createdAt: schema.comments.createdAt,
           userName: schema.users.name,
           userAvatar: schema.users.avatar,
+          verdict: schema.votes.verdict,
         })
         .from(schema.comments)
         .innerJoin(schema.users, eq(schema.comments.userId, schema.users.id))
+        .leftJoin(
+          schema.votes,
+          and(
+            eq(schema.votes.userId, schema.comments.userId),
+            eq(schema.votes.toolId, tools[0].id),
+          ),
+        )
         .where(eq(schema.comments.toolId, tools[0].id))
         .orderBy(desc(schema.comments.createdAt))
         .limit(50);
@@ -60,6 +68,7 @@ export async function GET(request: Request) {
         avatar: r.userAvatar || "",
         text: r.text,
         time: formatTimeAgo(r.createdAt),
+        verdict: ("verdict" in r ? r.verdict : null) as string | null,
       })),
     });
   } catch (error) {

@@ -195,6 +195,27 @@ export async function getRecentComments() {
     .limit(20);
 }
 
+/** Get community vote counts for all tools, keyed by tool slug */
+export async function getAllVoteCounts(): Promise<Record<string, { shipCount: number; skipCount: number }>> {
+  const rows = await db
+    .select({
+      slug: schema.tools.slug,
+      verdict: schema.votes.verdict,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(schema.votes)
+    .innerJoin(schema.tools, eq(schema.votes.toolId, schema.tools.id))
+    .groupBy(schema.tools.slug, schema.votes.verdict);
+
+  const result: Record<string, { shipCount: number; skipCount: number }> = {};
+  for (const row of rows) {
+    if (!result[row.slug]) result[row.slug] = { shipCount: 0, skipCount: 0 };
+    if (row.verdict === "ship") result[row.slug].shipCount = row.count;
+    else result[row.slug].skipCount = row.count;
+  }
+  return result;
+}
+
 /** Get news articles from the last N days (for dedup) */
 export async function getRecentNewsArticles(days: number = 7): Promise<{ slug: string; title: string; date: string }[]> {
   const cutoff = new Date();

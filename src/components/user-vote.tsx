@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useUser, SignInButton } from "@clerk/nextjs";
-import { Button } from "@/components/ui/button";
+import { Rocket, XCircle, Lock } from "lucide-react";
 
 export function UserVote({ slug }: { slug: string }) {
   const { isSignedIn, isLoaded } = useUser();
@@ -25,7 +25,6 @@ export function UserVote({ slug }: { slug: string }) {
     if (!isSignedIn) return;
     setLoading(true);
 
-    // Optimistic update
     const wasVote = userVote;
     if (wasVote === verdict) {
       setUserVote(null);
@@ -49,9 +48,7 @@ export function UserVote({ slug }: { slug: string }) {
         body: JSON.stringify({ slug, verdict }),
       });
     } catch {
-      // Revert on error
       setUserVote(wasVote);
-      // Refetch
       const data = await fetch(`/api/votes?slug=${slug}`).then((r) => r.json());
       setShipCount(data.shipCount);
       setSkipCount(data.skipCount);
@@ -65,68 +62,63 @@ export function UserVote({ slug }: { slug: string }) {
 
   if (!isLoaded) return null;
 
-  return (
-    <div className="rounded-lg border border-border bg-card p-5">
-      <h3 className="text-sm font-mono text-muted-foreground uppercase tracking-widest mb-4">
-        Your Verdict
-      </h3>
-
-      {!isSignedIn ? (
-        <div className="text-center py-2">
-          <p className="text-sm text-muted-foreground mb-3">
-            Sign in to cast your vote
-          </p>
+  if (!isSignedIn) {
+    return (
+      <div className="flex items-center gap-3 text-sm">
+        <Lock className="size-3.5 text-muted-foreground" />
+        <span className="text-muted-foreground">
           <SignInButton mode="modal">
-            <Button variant="outline" size="sm">
-              Sign in to vote
-            </Button>
+            <button className="text-foreground hover:underline cursor-pointer">Sign in</button>
           </SignInButton>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          <div className="flex gap-3">
-            <button
-              onClick={() => handleVote("ship")}
-              disabled={loading}
-              className={`flex-1 rounded-lg border-2 px-4 py-3 text-sm font-bold uppercase tracking-wider transition-all ${
-                userVote === "ship"
-                  ? "border-ship bg-ship-bg text-ship"
-                  : "border-border text-muted-foreground hover:border-ship/50 hover:text-ship"
-              }`}
-            >
-              Ship
-              <span className="block text-xs font-normal mt-0.5 font-mono">
-                {shipCount} votes
-              </span>
-            </button>
-            <button
-              onClick={() => handleVote("skip")}
-              disabled={loading}
-              className={`flex-1 rounded-lg border-2 px-4 py-3 text-sm font-bold uppercase tracking-wider transition-all ${
-                userVote === "skip"
-                  ? "border-skip bg-skip-bg text-skip"
-                  : "border-border text-muted-foreground hover:border-skip/50 hover:text-skip"
-              }`}
-            >
-              Skip
-              <span className="block text-xs font-normal mt-0.5 font-mono">
-                {skipCount} votes
-              </span>
-            </button>
-          </div>
+          {" "}to vote
+        </span>
+      </div>
+    );
+  }
 
-          {total > 0 && (
-            <div className="flex h-2 rounded-full overflow-hidden bg-muted">
-              <div
-                className="bg-ship transition-all"
-                style={{ width: `${Math.round((shipCount / total) * 100)}%` }}
-              />
-              <div
-                className="bg-skip transition-all"
-                style={{ width: `${Math.round((skipCount / total) * 100)}%` }}
-              />
-            </div>
-          )}
+  return (
+    <div className="flex items-center gap-4">
+      {/* Ship button */}
+      <button
+        onClick={() => handleVote("ship")}
+        disabled={loading}
+        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all ${
+          userVote === "ship"
+            ? "bg-ship/15 text-ship border border-ship/30"
+            : "text-muted-foreground hover:text-ship border border-transparent hover:border-ship/20"
+        }`}
+      >
+        <Rocket className="size-3.5" />
+        Ship
+        <span className="font-mono font-normal">{shipCount}</span>
+      </button>
+
+      {/* Skip button */}
+      <button
+        onClick={() => handleVote("skip")}
+        disabled={loading}
+        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all ${
+          userVote === "skip"
+            ? "bg-skip/15 text-skip border border-skip/30"
+            : "text-muted-foreground hover:text-skip border border-transparent hover:border-skip/20"
+        }`}
+      >
+        <XCircle className="size-3.5" />
+        Skip
+        <span className="font-mono font-normal">{skipCount}</span>
+      </button>
+
+      {/* Progress bar */}
+      {total > 0 && (
+        <div className="flex-1 flex h-1 rounded-full overflow-hidden bg-muted max-w-32">
+          <div
+            className="bg-ship transition-all"
+            style={{ width: `${Math.round((shipCount / total) * 100)}%` }}
+          />
+          <div
+            className="bg-skip transition-all"
+            style={{ width: `${Math.round((skipCount / total) * 100)}%` }}
+          />
         </div>
       )}
     </div>

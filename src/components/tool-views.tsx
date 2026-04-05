@@ -82,59 +82,65 @@ function getCategories(tools: ToolData[]): string[] {
 }
 
 // --- Grid View ---
-function GridView({ tools, bookmarks }: { tools: ToolData[]; bookmarks: ReturnType<typeof useBookmarks> }) {
+function GridView({ tools, bookmarks, voteCounts }: { tools: ToolData[]; bookmarks: ReturnType<typeof useBookmarks>; voteCounts: VoteCounts }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-4 grid-cols-1 md:grid-cols-3">
       {tools.map((tool) => {
-        const { shipCount, consensus } = getConsensus(tool);
+        const { shipCount, skipCount, consensus } = getConsensus(tool);
+        const community = voteCounts[tool.slug];
+        const communityShip = community?.shipCount ?? 0;
+        const communitySkip = community?.skipCount ?? 0;
+        const communityTotal = communityShip + communitySkip;
         return (
           <Link
             key={tool.slug}
             href={`/tool/${tool.slug}`}
-            className="group rounded-lg border border-border bg-card p-5 hover:border-border/80 hover:bg-card/80 transition-all flex flex-col"
+            className="group rounded-lg border border-border bg-card p-4 hover:border-border/80 hover:bg-card/80 transition-all flex flex-col"
           >
-            <div className="flex flex-col items-center text-center mb-3">
+            {/* Top row: icon + name + verdict */}
+            <div className="flex items-start gap-3 mb-2">
               <img
                 src={getToolIcon(tool.url, 64)}
                 alt={tool.name}
-                className="size-10 rounded-lg mb-2"
+                className="size-9 rounded-lg bg-muted shrink-0 mt-0.5"
               />
-              <h3 className="font-semibold text-sm text-card-foreground group-hover:text-foreground transition-colors">
-                {tool.name}
-              </h3>
-              <span className="text-[10px] text-muted-foreground mt-0.5">
-                {tool.category}
-              </span>
-              {isJustAdded(tool.date) && <div className="mt-1"><JustAddedBadge /></div>}
-              <div className="mt-1.5">
-                {consensus === "ship" ? (
-                  <span className="text-xs font-bold uppercase text-ship bg-ship-bg border border-ship/20 px-2 py-0.5 rounded">
-                    {shipCount}/{tool.reviews.length} Ship
-                  </span>
-                ) : (
-                  <span className="text-xs font-bold uppercase text-skip bg-skip-bg border border-skip/20 px-2 py-0.5 rounded">
-                    {tool.reviews.length - shipCount}/{tool.reviews.length} Skip
-                  </span>
-                )}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <h3 className="font-semibold text-sm text-card-foreground group-hover:text-foreground transition-colors truncate">
+                    {tool.name}
+                  </h3>
+                  {isJustAdded(tool.date) && <JustAddedBadge />}
+                </div>
+                <span className="text-[10px] text-muted-foreground">
+                  {tool.category}
+                </span>
               </div>
+              {consensus === "ship" ? (
+                <span className="text-[10px] font-bold uppercase text-ship bg-ship-bg border border-ship/20 px-2 py-0.5 rounded shrink-0">
+                  Ship
+                </span>
+              ) : (
+                <span className="text-[10px] font-bold uppercase text-skip bg-skip-bg border border-skip/20 px-2 py-0.5 rounded shrink-0">
+                  Skip
+                </span>
+              )}
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 flex-1">
+
+            {/* Tagline */}
+            <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 flex-1 mb-3">
               {tool.tagline}
             </p>
-            <div className="mt-3 pt-3 border-t border-border">
-              <div className="space-y-1.5">
+
+            {/* Panel verdicts — each panelist with name + verdict */}
+            <div className="pt-3 border-t border-border space-y-2">
+              <div className="flex items-center" style={{ gap: "30px" }}>
                 {tool.reviews.map((r) => (
-                  <div key={r.reviewer.id} className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                      <img
-                        src={getReviewerAvatar(r.reviewer.avatar, 32)}
-                        alt={r.reviewer.name}
-                        className="size-4 rounded-full bg-muted"
-                      />
-                      <span className="text-[10px] text-muted-foreground">
-                        {r.reviewer.name.replace("The ", "")}
-                      </span>
-                    </div>
+                  <div key={r.reviewer.id} className="flex items-center gap-1" title={r.reviewer.name}>
+                    <img
+                      src={getReviewerAvatar(r.reviewer.avatar, 32)}
+                      alt={r.reviewer.name}
+                      className="size-5 rounded-full bg-muted shrink-0"
+                    />
                     {r.verdict === "ship" ? (
                       <span className="text-[9px] font-bold uppercase text-ship">Ship</span>
                     ) : (
@@ -143,7 +149,25 @@ function GridView({ tools, bookmarks }: { tools: ToolData[]; bookmarks: ReturnTy
                   </div>
                 ))}
               </div>
-              <div className="flex justify-end mt-2">
+
+              {/* Community votes + bookmark */}
+              <div className="flex items-center justify-between pt-2 border-t border-border/50">
+                {communityTotal > 0 ? (
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] text-muted-foreground">Community</span>
+                    <span className="text-[10px] font-mono">
+                      <span className="text-ship">{communityShip}</span>
+                      <span className="text-muted-foreground mx-0.5">/</span>
+                      <span className="text-skip">{communitySkip}</span>
+                    </span>
+                    <div className="flex h-1 rounded-full overflow-hidden bg-muted w-12">
+                      <div className="bg-ship" style={{ width: `${Math.round((communityShip / communityTotal) * 100)}%` }} />
+                      <div className="bg-skip" style={{ width: `${Math.round((communitySkip / communityTotal) * 100)}%` }} />
+                    </div>
+                  </div>
+                ) : (
+                  <span className="text-[10px] text-muted-foreground/50">No community votes yet</span>
+                )}
                 <BookmarkButton
                   tool={{ slug: tool.slug, name: tool.name, url: tool.url, category: tool.category }}
                   bookmarks={bookmarks}
@@ -401,17 +425,21 @@ function TableView({
   );
 }
 
+export type VoteCounts = Record<string, { shipCount: number; skipCount: number }>;
+
 // --- Main Component ---
 export function ToolViews({
   tools,
   showMore = false,
   initialCategory,
   hideFilters = false,
+  voteCounts = {},
 }: {
   tools: ToolData[];
   showMore?: boolean;
   initialCategory?: string | null;
   hideFilters?: boolean;
+  voteCounts?: VoteCounts;
 }) {
   const [view, setView] = useState<ViewMode>("grid");
   const bookmarksCtx = useBookmarks();
@@ -591,7 +619,7 @@ export function ToolViews({
         </div>
       ) : (
         <div className={view !== "grid" ? "max-h-[600px] overflow-y-auto rounded-lg" : ""}>
-          {view === "grid" && <GridView tools={filtered} bookmarks={bookmarksCtx} />}
+          {view === "grid" && <GridView tools={filtered} bookmarks={bookmarksCtx} voteCounts={voteCounts} />}
           {view === "list" && <ListView tools={filtered} />}
           {view === "table" && (
             <TableView

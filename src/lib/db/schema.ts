@@ -11,6 +11,7 @@ export const tools = pgTable("tools", {
   summary: text("summary").notNull(),
   pricing: text("pricing").notNull(),
   videoUrl: text("video_url"),
+  aiType: text("ai_type").notNull().default("tool"), // 'ai-native', 'ai-integrated', 'tool'
   sentiment: jsonb("sentiment"),
   reviews: jsonb("reviews").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),

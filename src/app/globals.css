@@ -5,35 +5,17 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-bg: #09090b;
-  --color-surface: #18181b;
-  --color-surface-hover: #27272a;
-  --color-border: #27272a;
-  --color-border-subtle: #1e1e21;
-  --color-text: #fafafa;
-  --color-text-secondary: #a1a1aa;
-  --color-text-tertiary: #71717a;
-  --color-ship: #22c55e;
-  --color-ship-bg: #052e16;
-  --color-skip: #ef4444;
-  --color-skip-bg: #450a0a;
-  --color-accent: #a78bfa;
-  --color-accent-bg: #1e1b4b;
+  --color-ship: var(--ship);
+  --color-ship-bg: var(--ship-bg);
+  --color-skip: var(--skip);
+  --color-skip-bg: var(--skip-bg);
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-::selection {
-  background-color: var(--color-accent);
-  color: var(--color-bg);
 }
 
 @theme inline {
@@ -80,6 +62,10 @@ body {
 }
 
 :root {
+  --ship: #16a34a;
+  --ship-bg: #dcfce7;
+  --skip: #dc2626;
+  --skip-bg: #fee2e2;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -115,6 +101,10 @@ body {
 }
 
 .dark {
+  --ship: #22c55e;
+  --ship-bg: #052e16;
+  --skip: #ef4444;
+  --skip-bg: #450a0a;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -159,3 +149,32 @@ body {
     @apply font-sans;
   }
 }
+
+/* Hero animations — GPU-accelerated CSS */
+@keyframes hero-rocket {
+  0%, 100% { transform: translateY(0) rotate(-45deg); }
+  50% { transform: translateY(-5px) rotate(-43deg); }
+}
+@keyframes hero-shake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(3deg); }
+  75% { transform: rotate(-3deg); }
+}
+@keyframes hero-smoke-1 {
+  0% { transform: translate(-50%, 0) scale(0.5); opacity: 0.5; }
+  100% { transform: translate(-60%, 18px) scale(1.8); opacity: 0; }
+}
+@keyframes hero-smoke-2 {
+  0% { transform: translate(-50%, 0) scale(0.5); opacity: 0.4; }
+  100% { transform: translate(-40%, 24px) scale(2); opacity: 0; }
+}
+@keyframes hero-smoke-3 {
+  0% { transform: translate(-50%, 0) scale(0.5); opacity: 0.3; }
+  100% { transform: translate(-55%, 30px) scale(1.6); opacity: 0; }
+}
+
+.animate-hero-rocket { animation: hero-rocket 1.5s ease-in-out infinite; }
+.animate-hero-shake { animation: hero-shake 2s ease-in-out infinite; }
+.animate-hero-smoke-1 { animation: hero-smoke-1 1s ease-out infinite; }
+.animate-hero-smoke-2 { animation: hero-smoke-2 1.2s ease-out infinite 0.15s; }
+.animate-hero-smoke-3 { animation: hero-smoke-3 1.4s ease-out infinite 0.3s; }

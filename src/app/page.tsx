@@ -1,125 +1,188 @@
 import { Badge } from "@/components/ui/badge";
-import { getTools, getNewsArticles, getToolIcon, getReviewerAvatar } from "@/lib/db/queries";
-import { Flame } from "lucide-react";
+import { getLatestTools, getNewsArticles, getToolIcon } from "@/lib/db/queries";
+import { Flame, ArrowRight, MessageSquare, Rocket, XCircle } from "lucide-react";
 import Link from "next/link";
-import { ToolViews } from "@/components/tool-views";
+import { HeroBanner } from "@/components/hero-banner";
 
 export default async function Home() {
   const [tools, newsArticles] = await Promise.all([
-    getTools(),
+    getLatestTools(),
     getNewsArticles(),
   ]);
 
+  // Prepare hero data from the 5 most recent tools
+  const heroTools = tools.slice(0, 5).map((t) => {
+    const shipCount = t.reviews.filter((r) => r.verdict === "ship").length;
+    const topReview = t.reviews[0];
+    return {
+      slug: t.slug,
+      name: t.name,
+      tagline: t.tagline,
+      summary: t.summary,
+      url: t.url,
+      category: t.category,
+      pricing: t.pricing,
+      verdict: shipCount > t.reviews.length / 2 ? ("ship" as const) : ("skip" as const),
+      shipCount,
+      totalReviews: t.reviews.length,
+      iconUrl: getToolIcon(t.url, 128),
+      topQuote: topReview?.take ?? null,
+      topReviewer: topReview?.reviewer.name ?? null,
+    };
+  });
+
+  const latestTools = tools.filter((t) => !heroTools.some((h) => h.slug === t.slug));
+
   return (
-    <div className="space-y-16">
-      <section className="pt-8">
-        <p className="text-sm font-mono text-text-tertiary uppercase tracking-widest mb-3">
-          Daily AI Tool Reviews
-        </p>
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-[1.1] max-w-2xl">
-          One tool. Multiple perspectives.{" "}
-          <span className="text-text-tertiary">Ship or Skip.</span>
-        </h1>
-        <p className="mt-4 text-lg text-text-secondary max-w-xl leading-relaxed">
-          A panel of AI critics reviews the latest tools so you don&apos;t have
-          to. Opinionated, fast, no fluff.
-        </p>
-        <div className="flex gap-3 mt-6">
-          <Link
-            href="/submit"
-            className="inline-flex items-center justify-center rounded-md bg-foreground text-background px-4 py-2 text-sm font-medium hover:bg-foreground/90 transition-colors"
-          >
-            Submit a tool
-          </Link>
-        </div>
-      </section>
+    <div className="space-y-6">
+      <HeroBanner tools={heroTools} />
 
-      <section>
-        <div className="flex items-center gap-2 mb-4">
-          <Flame className="size-4 text-orange-500" />
-          <h2 className="text-sm font-mono text-text-tertiary uppercase tracking-widest">
-            Hot News
+      <hr className="border-border" />
+
+      <div className="flex gap-8">
+        {/* ── Main column ── */}
+        <div className="flex-1 min-w-0">
+          <h2 className="text-lg font-bold tracking-tight mb-4">
+            Latest Reviews
           </h2>
-        </div>
-        <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
-          {newsArticles.map((article) => (
+
+          <div className="space-y-3">
+            {latestTools.map((tool, i) => {
+              const shipCount = tool.reviews.filter((r) => r.verdict === "ship").length;
+              const skipCount = tool.reviews.length - shipCount;
+              const consensus = shipCount > skipCount ? "ship" : "skip";
+              return (
+                <Link
+                  key={tool.slug}
+                  href={`/tool/${tool.slug}`}
+                  className="group flex items-start gap-4 p-4 hover:bg-card/50 rounded-lg border border-border transition-all duration-200"
+                >
+                  <img
+                    src={getToolIcon(tool.url, 64)}
+                    alt={tool.name}
+                    className="size-12 rounded-xl bg-muted shrink-0 mt-0.5"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-semibold text-card-foreground group-hover:text-foreground transition-colors">
+                        {tool.name}
+                      </h3>
+                    </div>
+                    <p className="text-sm text-muted-foreground mt-1 line-clamp-1">
+                      {tool.tagline}
+                    </p>
+                    <div className="flex items-center gap-2 mt-1.5">
+                      {tool.reviews.slice(0, 3).map((r) => (
+                        <Badge key={r.reviewer.id} variant="outline" className="text-[10px] px-1.5 py-0">
+                          {r.reviewer.name.replace("The ", "")}
+                        </Badge>
+                      ))}
+                      <span className="text-[10px] text-muted-foreground font-mono">
+                        {tool.category}
+                      </span>
+                      {tool.aiType === "ai-native" && (
+                        <span className="text-[9px] text-ship font-mono">AI</span>
+                      )}
+                      {tool.aiType === "ai-integrated" && (
+                        <span className="text-[9px] text-muted-foreground font-mono">AI+</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="shrink-0 flex items-center gap-3 mt-1">
+                    <div className="flex flex-col items-center gap-0.5">
+                      <MessageSquare className="size-4 text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground font-mono">
+                        {tool.reviews.length}
+                      </span>
+                    </div>
+                    <div className={`flex flex-col items-center gap-0.5 rounded-lg border px-3 py-2 ${
+                      consensus === "ship"
+                        ? "border-ship/20 hover:bg-ship-bg"
+                        : "border-skip/20 hover:bg-skip-bg"
+                    }`}>
+                      {consensus === "ship" ? (
+                        <Rocket className="size-4 text-ship" />
+                      ) : (
+                        <XCircle className="size-4 text-skip" />
+                      )}
+                      <span className={`text-xs font-bold font-mono ${
+                        consensus === "ship" ? "text-ship" : "text-skip"
+                      }`}>
+                        {shipCount}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="mt-6 text-right">
             <Link
-              key={article.slug}
-              href={`/news/${article.slug}`}
-              className="group flex items-start gap-3 rounded-lg border border-border bg-card p-3 hover:border-border/80 hover:bg-card/80 transition-all"
+              href="/tools"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              <img
-                src={getToolIcon(article.sourceUrl, 32)}
-                alt={article.source}
-                className="size-5 rounded mt-0.5 shrink-0"
-              />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-card-foreground group-hover:text-foreground transition-colors leading-snug line-clamp-2">
-                  {article.title}
-                </p>
-                <div className="flex items-center gap-2 mt-1.5">
-                  <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                    {article.tag}
-                  </Badge>
-                  <span className="text-[11px] text-muted-foreground">
-                    {article.source}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground font-mono">
-                    {article.time || article.date}
-                  </span>
-                </div>
-              </div>
+              View all reviews
+              <ArrowRight className="size-3.5" />
             </Link>
-          ))}
+          </div>
         </div>
-      </section>
 
-      <ToolViews tools={tools} />
-
-      <section className="border-t border-border pt-12">
-        <h2 className="text-sm font-mono text-text-tertiary uppercase tracking-widest mb-6">
-          The Panel
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[
-            {
-              seed: "builder-dev-2026",
-              name: "The Builder",
-              angle: "Can I ship with this?",
-            },
-            {
-              seed: "skeptic-critic-2026",
-              name: "The Skeptic",
-              angle: "Does this actually work?",
-            },
-            {
-              seed: "creator-artist-2026",
-              name: "The Creator",
-              angle: "Will this save me time?",
-            },
-            {
-              seed: "futurist-vision-2026",
-              name: "The Futurist",
-              angle: "Where does this fit?",
-            },
-          ].map((r) => (
-            <div
-              key={r.name}
-              className="rounded-lg border border-border bg-card p-4"
-            >
-              <img
-                src={getReviewerAvatar(r.seed, 80)}
-                alt={r.name}
-                className="size-12 rounded-full bg-muted mb-3"
-              />
-              <p className="font-medium text-sm text-card-foreground">
-                {r.name}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">{r.angle}</p>
+        {/* ── Right sidebar ── */}
+        <aside className="hidden lg:block w-64 shrink-0">
+          <div className="sticky top-20 space-y-6">
+            {/* Hot News */}
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <Flame className="size-4 text-orange-500" />
+                <h3 className="text-sm font-bold">Hot News</h3>
+              </div>
+              <div className="space-y-4">
+                {newsArticles.slice(0, 5).map((article) => (
+                  <Link
+                    key={article.slug}
+                    href={`/news/${article.slug}`}
+                    className="group block"
+                  >
+                    <div className="flex items-center gap-1.5 mb-1">
+                      <Badge variant="outline" className="text-[9px] px-1.5 py-0">
+                        {article.tag}
+                      </Badge>
+                      <span className="text-[10px] text-muted-foreground font-mono">
+                        {article.time || article.date}
+                      </span>
+                    </div>
+                    <p className="text-sm font-medium text-card-foreground group-hover:text-foreground transition-colors leading-snug line-clamp-2">
+                      {article.title}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+              <Link
+                href="/news"
+                className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mt-4"
+              >
+                View all
+                <ArrowRight className="size-3" />
+              </Link>
             </div>
-          ))}
-        </div>
-      </section>
+
+            {/* Submit CTA */}
+            <div className="rounded-lg border border-border bg-card p-4">
+              <p className="text-sm font-medium mb-1">Know a tool worth reviewing?</p>
+              <p className="text-xs text-muted-foreground mb-3">
+                Submit it and our panel will give their verdict.
+              </p>
+              <Link
+                href="/submit"
+                className="flex items-center justify-center w-full rounded-md bg-foreground text-background px-3 py-2 text-xs font-medium hover:bg-foreground/90 transition-colors"
+              >
+                Submit a tool
+              </Link>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

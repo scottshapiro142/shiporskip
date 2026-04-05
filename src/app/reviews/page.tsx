@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
@@ -7,24 +10,28 @@ import Link from "next/link";
 const reviewerBios = [
   {
     ...reviewers[0],
+    angle: "Can I ship with this?",
     bio: "10 years shipping production software. Former startup CTO turned indie hacker. Evaluates every tool through one lens: can I build something real with this, or is it just a demo? Cares about DX, docs, and whether the thing actually works at 2am when you're debugging.",
     expertise: ["Developer Tools", "APIs", "Infrastructure", "DevOps"],
     catchphrase: "Show me the docs.",
   },
   {
     ...reviewers[1],
+    angle: "Does this actually work?",
     bio: "Ex-product analyst who's seen too many hype cycles. Spent 5 years reviewing enterprise software before AI ate the world. Tests every claim, reads the fine print, and checks if the demo matches reality. The reviewer your marketing team fears.",
     expertise: ["Product Analysis", "Benchmarks", "Pricing", "Fine Print"],
     catchphrase: "But does it actually work?",
   },
   {
     ...reviewers[2],
+    angle: "Will this save me time?",
     bio: "Full-time content creator and designer running a one-person studio. Evaluates tools based on how they fit into creative workflows — video, audio, design, writing. If it saves an hour of editing, it ships. If it adds complexity, it skips.",
     expertise: ["Content Creation", "Design", "Audio & Video", "Workflows"],
     catchphrase: "Time saved is money earned.",
   },
   {
     ...reviewers[3],
+    angle: "Where does this fit?",
     bio: "AI researcher and strategist who thinks in 5-year timelines. Looks at every tool as a signal of where the industry is heading. Cares less about today's features and more about what this means for the ecosystem. Connects dots others miss.",
     expertise: ["AI Strategy", "Market Trends", "Platform Plays", "Research"],
     catchphrase: "Zoom out.",
@@ -64,15 +71,19 @@ const processSteps = [
   },
 ];
 
-export default function ReviewsPage() {
+export default function ReviewProcessPage() {
+  const [expandedReviewer, setExpandedReviewer] = useState<string | null>(null);
+
   return (
     <div className="max-w-3xl mx-auto space-y-16">
+      {/* Hero */}
       <section className="pt-8">
         <p className="text-sm font-mono text-muted-foreground uppercase tracking-widest mb-3">
-          Our Process
+          Daily AI Tool Reviews
         </p>
-        <h1 className="text-4xl font-bold tracking-tight leading-tight">
-          How we review AI tools
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-[1.1]">
+          One tool. Multiple perspectives.{" "}
+          <span className="text-muted-foreground">Ship or Skip.</span>
         </h1>
         <p className="mt-4 text-lg text-muted-foreground leading-relaxed max-w-xl">
           No sponsorships. No affiliate links. No scores out of 10. Just four
@@ -80,6 +91,93 @@ export default function ReviewsPage() {
         </p>
       </section>
 
+      {/* The Panel — interactive cards */}
+      <section>
+        <h2 className="text-sm font-mono text-muted-foreground uppercase tracking-widest mb-6">
+          Meet the Panel
+        </h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {reviewerBios.map((reviewer) => {
+            const isActive = expandedReviewer === reviewer.id;
+            return (
+              <button
+                key={reviewer.id}
+                onClick={() =>
+                  setExpandedReviewer(isActive ? null : reviewer.id)
+                }
+                className={`rounded-lg border bg-card p-4 text-center transition-all cursor-pointer ${
+                  isActive
+                    ? "border-foreground/20 ring-1 ring-foreground/10"
+                    : "border-border hover:border-border/80 hover:bg-card/80"
+                }`}
+              >
+                <img
+                  src={getReviewerAvatar(reviewer.avatar, 128)}
+                  alt={reviewer.name}
+                  className="size-16 rounded-full bg-muted mx-auto mb-3"
+                />
+                <h3 className="font-semibold text-sm text-card-foreground">
+                  {reviewer.name}
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {reviewer.angle}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Expanded detail below the row */}
+        {expandedReviewer &&
+          (() => {
+            const reviewer = reviewerBios.find(
+              (r) => r.id === expandedReviewer
+            );
+            if (!reviewer) return null;
+            return (
+              <div className="mt-4 rounded-lg border border-foreground/10 bg-card p-6">
+                <div className="flex items-start gap-5">
+                  <img
+                    src={getReviewerAvatar(reviewer.avatar, 128)}
+                    alt={reviewer.name}
+                    className="size-20 rounded-full bg-muted shrink-0"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2.5 mb-1">
+                      <h3 className="text-lg font-semibold text-card-foreground">
+                        {reviewer.name}
+                      </h3>
+                      <Badge variant="secondary" className="text-xs">
+                        {reviewer.role}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground italic font-mono mb-3">
+                      &ldquo;{reviewer.catchphrase}&rdquo;
+                    </p>
+                    <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+                      {reviewer.bio}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {reviewer.expertise.map((tag) => (
+                        <Badge
+                          key={tag}
+                          variant="outline"
+                          className="text-[10px]"
+                        >
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+      </section>
+
+      <Separator />
+
+      {/* The Process */}
       <section>
         <h2 className="text-sm font-mono text-muted-foreground uppercase tracking-widest mb-8">
           The Process
@@ -105,57 +203,7 @@ export default function ReviewsPage() {
 
       <Separator />
 
-      <section>
-        <h2 className="text-sm font-mono text-muted-foreground uppercase tracking-widest mb-8">
-          Meet the Panel
-        </h2>
-        <div className="space-y-6">
-          {reviewerBios.map((reviewer) => (
-            <div
-              key={reviewer.id}
-              className="rounded-lg border border-border bg-card p-6"
-            >
-              <div className="flex items-start gap-4">
-                <img
-                  src={getReviewerAvatar(reviewer.avatar, 128)}
-                  alt={reviewer.name}
-                  className="size-16 rounded-full bg-muted shrink-0"
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-3">
-                    <h3 className="font-semibold text-lg text-card-foreground">
-                      {reviewer.name}
-                    </h3>
-                    <Badge variant="secondary" className="text-xs">
-                      {reviewer.role}
-                    </Badge>
-                  </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground italic font-mono">
-                    &ldquo;{reviewer.catchphrase}&rdquo;
-                  </p>
-                  <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-                    {reviewer.bio}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 mt-3">
-                    {reviewer.expertise.map((tag) => (
-                      <Badge
-                        key={tag}
-                        variant="outline"
-                        className="text-[10px]"
-                      >
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <Separator />
-
+      {/* What We Look For */}
       <section>
         <h2 className="text-sm font-mono text-muted-foreground uppercase tracking-widest mb-4">
           What We Look For
@@ -180,7 +228,7 @@ export default function ReviewsPage() {
                 "Demo looks great, real use breaks down",
                 "Solves a problem nobody actually has",
                 "Pricing assumes VC funding",
-                "\"AI-powered\" wrapper around an API call",
+                '"AI-powered" wrapper around an API call',
                 "No updates in 3+ months",
               ],
             },
@@ -212,6 +260,30 @@ export default function ReviewsPage() {
 
       <Separator />
 
+      {/* Built by */}
+      <section className="space-y-4">
+        <h2 className="text-sm font-mono text-muted-foreground uppercase tracking-widest">
+          Built by
+        </h2>
+        <p className="text-sm text-muted-foreground leading-relaxed max-w-xl">
+          Ship or Skip is a project by{" "}
+          <a
+            href="https://x.com/scottshapiro__"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
+            Scott Shapiro
+          </a>
+          , powered by NanoClaw and Claude. The reviews, video demos, and site
+          updates are automated — because what better way to review AI tools than
+          with AI.
+        </p>
+      </section>
+
+      <Separator />
+
+      {/* CTA */}
       <section className="text-center space-y-4 pb-8">
         <h2 className="text-2xl font-bold tracking-tight">
           Know a tool worth reviewing?

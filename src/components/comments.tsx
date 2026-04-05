@@ -5,7 +5,7 @@ import { useUser, SignInButton } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
-import { MessageSquare, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 
 interface Comment {
   id: string;
@@ -84,40 +84,27 @@ export function Comments({ slug, type }: { slug: string; type: "tool" | "news" }
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <MessageSquare className="size-4 text-muted-foreground" />
-        <h2 className="text-sm font-mono text-muted-foreground uppercase tracking-widest">
-          Discussion ({comments.length})
-        </h2>
-      </div>
-
-      <div className="flex gap-3">
-        <img
-          src={user.imageUrl}
-          alt={user.fullName || "You"}
-          className="size-8 rounded-full shrink-0 mt-1"
+      <div className="space-y-2">
+        <Textarea
+          placeholder={type === "news" ? "Comment on this news story..." : "Share your experience with this tool..."}
+          value={newComment}
+          onChange={(e) => setNewComment(e.target.value)}
+          rows={2}
+          className="resize-none text-sm"
         />
-        <div className="flex-1 space-y-2">
-          <Textarea
-            placeholder="Share your experience with this tool..."
-            value={newComment}
-            onChange={(e) => setNewComment(e.target.value)}
-            rows={2}
-            className="resize-none text-sm"
-          />
-          <div className="flex justify-end">
-            <Button
-              size="sm"
-              onClick={handleSubmit}
-              disabled={!newComment.trim() || loading}
-            >
-              {loading ? "Posting..." : "Comment"}
-            </Button>
-          </div>
+        <div className="flex justify-end">
+          <Button
+            size="sm"
+            onClick={handleSubmit}
+            disabled={!newComment.trim() || loading}
+          >
+            {loading ? "Posting..." : "Comment"}
+          </Button>
         </div>
       </div>
 
       {comments.length > 0 && (
+
         <div className="space-y-3 pt-2">
           {comments.map((comment) => (
             <div key={comment.id} className="flex gap-3">
