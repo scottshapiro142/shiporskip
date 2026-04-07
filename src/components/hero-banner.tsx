@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, Rocket, XCircle, ChevronLeft, ChevronRight } from "lucide-react";
+import { ToolIcon } from "@/components/tool-icon";
 
 interface HeroTool {
   slug: string;
@@ -56,9 +57,10 @@ export function HeroBanner({ tools }: { tools: HeroTool[] }) {
           >
             <div className="flex items-start gap-5">
               <div className="size-20 md:size-24 rounded-2xl bg-muted shrink-0 mt-1 flex items-center justify-center overflow-hidden">
-                <img
-                  src={tool.iconUrl}
-                  alt={tool.name}
+                <ToolIcon
+                  url={tool.url}
+                  name={tool.name}
+                  size={128}
                   className="size-14 md:size-16 object-contain"
                 />
               </div>

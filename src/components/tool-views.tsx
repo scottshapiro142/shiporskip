@@ -17,7 +17,8 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { getToolIcon, getReviewerAvatar } from "@/lib/utils-tools";
+import { getReviewerAvatar } from "@/lib/utils-tools";
+import { ToolIcon } from "@/components/tool-icon";
 
 interface ReviewData {
   reviewer: { id: string; name: string; avatar: string; role: string };
@@ -85,7 +86,7 @@ function getCategories(tools: ToolData[]): string[] {
 function GridView({ tools, bookmarks, voteCounts }: { tools: ToolData[]; bookmarks: ReturnType<typeof useBookmarks>; voteCounts: VoteCounts }) {
   return (
     <div className="grid gap-4 grid-cols-1 md:grid-cols-3">
-      {tools.map((tool) => {
+      {tools.map((tool, idx) => {
         const { shipCount, skipCount, consensus } = getConsensus(tool);
         const community = voteCounts[tool.slug];
         const communityShip = community?.shipCount ?? 0;
@@ -93,15 +94,16 @@ function GridView({ tools, bookmarks, voteCounts }: { tools: ToolData[]; bookmar
         const communityTotal = communityShip + communitySkip;
         return (
           <Link
-            key={tool.slug}
+            key={`${tool.slug}-${idx}`}
             href={`/tool/${tool.slug}`}
             className="group rounded-lg border border-border bg-card p-4 hover:border-border/80 hover:bg-card/80 transition-all flex flex-col"
           >
             {/* Top row: icon + name + verdict */}
             <div className="flex items-start gap-3 mb-2">
-              <img
-                src={getToolIcon(tool.url, 64)}
-                alt={tool.name}
+              <ToolIcon
+                url={tool.url}
+                name={tool.name}
+                size={64}
                 className="size-9 rounded-lg bg-muted shrink-0 mt-0.5"
               />
               <div className="flex-1 min-w-0">
@@ -197,9 +199,10 @@ function ListView({ tools }: { tools: ToolData[] }) {
             </Link>
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3.5 flex-1 min-w-0">
-                <img
-                  src={getToolIcon(tool.url, 64)}
-                  alt={tool.name}
+                <ToolIcon
+                  url={tool.url}
+                  name={tool.name}
+                  size={64}
                   className="size-8 rounded-md mt-0.5 shrink-0"
                 />
                 <div className="flex-1 min-w-0">
@@ -234,7 +237,7 @@ function ListView({ tools }: { tools: ToolData[] }) {
                             alt={r.reviewer.name}
                             className="size-5 rounded-full bg-muted"
                           />
-                          <span className="text-[10px] text-muted-foreground">{r.reviewer.name.replace("The ", "")}</span>
+                          <span className="text-[10px] text-muted-foreground">{(r.reviewer?.name || "").replace("The ", "")}</span>
                           {r.verdict === "ship" ? (
                             <span className="text-[9px] font-bold uppercase text-ship">S</span>
                           ) : (
@@ -371,9 +374,10 @@ function TableView({
                     href={`/tool/${tool.slug}`}
                     className="flex items-center gap-2.5 hover:text-foreground transition-colors"
                   >
-                    <img
-                      src={getToolIcon(tool.url, 32)}
-                      alt={tool.name}
+                    <ToolIcon
+                      url={tool.url}
+                      name={tool.name}
+                      size={32}
                       className="size-5 rounded shrink-0"
                     />
                     <div>

@@ -98,7 +98,7 @@ export default function BookmarksPage() {
                   rel="noopener noreferrer"
                   className="relative z-10 text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0"
                 >
-                  {tool.url.replace("https://", "").replace(/\/$/, "")}
+                  {(tool.url ?? "").replace("https://", "").replace(/\/$/, "")}
                 </a>
                 <button
                   onClick={(e) => {

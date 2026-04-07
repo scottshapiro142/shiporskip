@@ -39,6 +39,7 @@ export interface Tool {
 
 /** Get a favicon/logo URL for any domain */
 export function getToolIcon(url: string, size = 32): string {
+  if (!url) return `https://www.google.com/s2/favicons?domain=example.com&sz=${size}`;
   const domain = url.replace(/^https?:\/\//, "").split("/")[0];
   if (size > 48) {
     // icon.horse returns the highest resolution icon available (apple-touch-icon, etc.)

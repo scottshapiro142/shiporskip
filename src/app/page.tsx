@@ -3,6 +3,7 @@ import { getLatestTools, getNewsArticles, getToolIcon } from "@/lib/db/queries";
 import { Flame, ArrowRight, MessageSquare, Rocket, XCircle } from "lucide-react";
 import Link from "next/link";
 import { HeroBanner } from "@/components/hero-banner";
+import { ToolIcon } from "@/components/tool-icon";
 
 export default async function Home() {
   const [tools, newsArticles] = await Promise.all([
@@ -57,9 +58,10 @@ export default async function Home() {
                   href={`/tool/${tool.slug}`}
                   className="group flex items-start gap-4 p-4 hover:bg-card/50 rounded-lg border border-border transition-all duration-200"
                 >
-                  <img
-                    src={getToolIcon(tool.url, 64)}
-                    alt={tool.name}
+                  <ToolIcon
+                    url={tool.url}
+                    name={tool.name}
+                    size={64}
                     className="size-12 rounded-xl bg-muted shrink-0 mt-0.5"
                   />
                   <div className="flex-1 min-w-0">
@@ -74,7 +76,7 @@ export default async function Home() {
                     <div className="flex items-center gap-2 mt-1.5">
                       {tool.reviews.slice(0, 3).map((r) => (
                         <Badge key={r.reviewer.id} variant="outline" className="text-[10px] px-1.5 py-0">
-                          {r.reviewer.name.replace("The ", "")}
+                          {(r.reviewer?.name || "").replace("The ", "")}
                         </Badge>
                       ))}
                       <span className="text-[10px] text-muted-foreground font-mono">

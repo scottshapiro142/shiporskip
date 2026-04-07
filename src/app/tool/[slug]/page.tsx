@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 
 import { getToolBySlug, getRelatedTools, getToolIcon, getReviewerAvatar } from "@/lib/db/queries";
+import { ToolIcon } from "@/components/tool-icon";
 import { CommunitySection } from "@/components/community-section";
 import { ToolBookmarkButton } from "./bookmark-button";
 import { notFound } from "next/navigation";
@@ -35,9 +36,10 @@ export default async function ToolPage({
 
         {/* Header: icon + name + tagline + bookmark */}
         <div className="flex items-start gap-4 mb-8">
-          <img
-            src={getToolIcon(tool.url, 128)}
-            alt={tool.name}
+          <ToolIcon
+            url={tool.url}
+            name={tool.name}
+            size={128}
             className="size-12 rounded-xl bg-muted shrink-0 mt-1"
           />
           <div className="flex-1 min-w-0">
@@ -204,7 +206,7 @@ export default async function ToolPage({
                   rel="noopener noreferrer"
                   className="text-muted-foreground hover:text-foreground transition-colors truncate"
                 >
-                  {tool.url.replace("https://", "")}
+                  {(tool.url ?? "").replace("https://", "")}
                 </a>
               </div>
               <div className="flex items-center gap-2.5 text-sm">
@@ -244,9 +246,10 @@ export default async function ToolPage({
                       href={`/tool/${t.slug}`}
                       className="group flex items-start gap-2.5 hover:bg-muted/50 -mx-2 px-2 py-1.5 rounded-md transition-colors"
                     >
-                      <img
-                        src={getToolIcon(t.url, 32)}
-                        alt={t.name}
+                      <ToolIcon
+                        url={t.url}
+                        name={t.name}
+                        size={32}
                         className="size-8 rounded-lg bg-muted shrink-0 mt-0.5"
                       />
                       <div className="flex-1 min-w-0">
