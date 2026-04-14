@@ -12,6 +12,7 @@ import {
   ThumbsUp,
   AlertCircle,
   ArrowUpRight,
+  Trophy,
 } from "lucide-react";
 
 function StatCard({
@@ -66,6 +67,13 @@ export default async function AdminPage() {
             Ship or Skip — live data overview
           </p>
         </div>
+        <Link
+          href="/admin/awards"
+          className="flex items-center gap-2 text-sm bg-amber-500 text-background px-4 py-2 rounded-md hover:bg-amber-500/90 transition-colors"
+        >
+          <Trophy className="size-4" />
+          Shippy Awards
+        </Link>
       </div>
 
       {/* Key metrics */}

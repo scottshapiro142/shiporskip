@@ -1,12 +1,32 @@
 import { Badge } from "@/components/ui/badge";
 
-import { getToolBySlug, getRelatedTools, getToolIcon, getReviewerAvatar } from "@/lib/db/queries";
+import { getToolBySlug, getRelatedTools, getToolIcon, getReviewerAvatar, getShippyAwardForTool } from "@/lib/db/queries";
 import { ToolIcon } from "@/components/tool-icon";
 import { CommunitySection } from "@/components/community-section";
+import { ShippyAwardSection } from "@/components/shippy-award-section";
 import { ToolBookmarkButton } from "./bookmark-button";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Globe, Rocket, XCircle, Calendar, Tag, DollarSign, BarChart3 } from "lucide-react";
+import { ArrowLeft, ExternalLink, Globe, Rocket, XCircle, Calendar, Tag, DollarSign, BarChart3, Trophy } from "lucide-react";
+import type { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const tool = await getToolBySlug(slug);
+  const award = await getShippyAwardForTool(slug);
+  if (!tool) return {};
+  return {
+    title: `${tool.name} — ${award ? "Shippy Award Winner" : "Ship or Skip"}`,
+    description: tool.tagline,
+    openGraph: award
+      ? { images: [{ url: `/api/og/award/${slug}`, width: 630, height: 630 }] }
+      : undefined,
+  };
+}
 
 export default async function ToolPage({
   params,
@@ -15,6 +35,7 @@ export default async function ToolPage({
 }) {
   const { slug } = await params;
   const tool = await getToolBySlug(slug);
+  const award = await getShippyAwardForTool(slug);
   if (!tool) notFound();
 
   const shipCount = tool.reviews.filter((r) => r.verdict === "ship").length;
@@ -98,7 +119,6 @@ export default async function ToolPage({
             ))}
           </div>
         </section>
-
 
         {/* Community Sentiment */}
         {tool.sentiment && tool.sentiment.length > 0 && (
@@ -190,7 +210,44 @@ export default async function ToolPage({
             <p className="text-xs text-muted-foreground font-mono mt-1">
               {shipCount} ship &middot; {skipCount} skip
             </p>
+            {consensus === "ship" && (
+              <div className="flex items-center justify-center gap-1.5 mt-2 pt-2 border-t border-amber-500/20">
+                <Trophy className="size-3 text-amber-500" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-500">
+                  Shippy Award
+                </span>
+              </div>
+            )}
           </div>
+
+          {/* Shippy Award (sidebar compact) — only if tool has an actual award */}
+          {award && (
+            <div className="rounded-lg border border-amber-500/30 bg-card p-3 space-y-3">
+              <div className="flex items-center gap-1.5">
+                <Trophy className="size-3.5 text-amber-500" />
+                <h3 className="text-xs font-mono text-amber-500 uppercase tracking-widest">
+                  Shippy Award
+                </h3>
+              </div>
+              <img
+                src={`/api/og/award/${slug}`}
+                alt={`Shippy Award ${award.weekStart}`}
+                className="w-full rounded-md border border-border"
+              />
+              <p className="text-[10px] text-muted-foreground text-center">
+                Week of {award.weekStart}
+              </p>
+              {award.panelistQuotes && award.panelistQuotes.length > 0 && (
+                <div className="pt-2 border-t border-border space-y-1">
+                  {award.panelistQuotes.slice(0, 2).map((quote, idx) => (
+                    <p key={idx} className="text-[10px] text-muted-foreground italic line-clamp-2">
+                      &ldquo;{quote.quote}&rdquo;
+                    </p>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Tool Info */}
           <div className="rounded-lg border border-border bg-card p-4 space-y-3">

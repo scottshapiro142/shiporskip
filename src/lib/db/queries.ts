@@ -261,3 +261,106 @@ export async function insertNewsArticle(article: typeof schema.newsArticles.$inf
 export async function insertTool(tool: typeof schema.tools.$inferInsert) {
   return db.insert(schema.tools).values(tool).onConflictDoNothing();
 }
+
+/** Get Shippy Award for a specific tool by slug */
+export async function getShippyAwardForTool(slug: string): Promise<{
+  id: number;
+  weekStart: string;
+  year: number;
+  displayTitle: string | null;
+  panelistQuotes: { reviewerName: string; quote: string }[];
+  featured: boolean;
+} | null> {
+  const rows = await db
+    .select({
+      id: schema.shippyAwards.id,
+      weekStart: schema.shippyAwards.weekStart,
+      year: schema.shippyAwards.year,
+      displayTitle: schema.shippyAwards.displayTitle,
+      panelistQuotes: schema.shippyAwards.panelistQuotes,
+      featured: schema.shippyAwards.featured,
+    })
+    .from(schema.shippyAwards)
+    .innerJoin(schema.tools, eq(schema.shippyAwards.toolId, schema.tools.id))
+    .where(eq(schema.tools.slug, slug))
+    .limit(1);
+  if (rows.length === 0) return null;
+  return {
+    ...rows[0],
+    panelistQuotes: rows[0].panelistQuotes as { reviewerName: string; quote: string }[],
+  };
+}
+
+/** Get featured (current week's) Shippy Award */
+export async function getFeaturedShippyAward(): Promise<{
+  slug: string;
+  name: string;
+  tagline: string;
+  category: string;
+  url: string;
+  weekStart: string;
+  year: number;
+  displayTitle: string | null;
+  panelistQuotes: { reviewerName: string; quote: string }[];
+} | null> {
+  const rows = await db
+    .select({
+      slug: schema.tools.slug,
+      name: schema.tools.name,
+      tagline: schema.tools.tagline,
+      category: schema.tools.category,
+      url: schema.tools.url,
+      weekStart: schema.shippyAwards.weekStart,
+      year: schema.shippyAwards.year,
+      displayTitle: schema.shippyAwards.displayTitle,
+      panelistQuotes: schema.shippyAwards.panelistQuotes,
+    })
+    .from(schema.shippyAwards)
+    .innerJoin(schema.tools, eq(schema.shippyAwards.toolId, schema.tools.id))
+    .where(eq(schema.shippyAwards.featured, true))
+    .orderBy(desc(schema.shippyAwards.weekStart))
+    .limit(1);
+  if (rows.length === 0) return null;
+  return {
+    ...rows[0],
+    panelistQuotes: rows[0].panelistQuotes as { reviewerName: string; quote: string }[],
+  };
+}
+
+/** Get all Shippy Awards (for awards page) */
+export async function getAllShippyAwards(): Promise<{
+  slug: string;
+  name: string;
+  tagline: string;
+  category: string;
+  url: string;
+  reviews: Review[];
+  weekStart: string;
+  year: number;
+  displayTitle: string | null;
+  panelistQuotes: { reviewerName: string; quote: string }[];
+  featured: boolean;
+}[]> {
+  const rows = await db
+    .select({
+      slug: schema.tools.slug,
+      name: schema.tools.name,
+      tagline: schema.tools.tagline,
+      category: schema.tools.category,
+      url: schema.tools.url,
+      reviews: schema.tools.reviews,
+      weekStart: schema.shippyAwards.weekStart,
+      year: schema.shippyAwards.year,
+      displayTitle: schema.shippyAwards.displayTitle,
+      panelistQuotes: schema.shippyAwards.panelistQuotes,
+      featured: schema.shippyAwards.featured,
+    })
+    .from(schema.shippyAwards)
+    .innerJoin(schema.tools, eq(schema.shippyAwards.toolId, schema.tools.id))
+    .orderBy(desc(schema.shippyAwards.weekStart));
+  return rows.map((row) => ({
+    ...row,
+    reviews: mapReviews(row.reviews),
+    panelistQuotes: row.panelistQuotes as { reviewerName: string; quote: string }[],
+  }));
+}

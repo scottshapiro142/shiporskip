@@ -1,6 +1,6 @@
 "use client";
 
-import { useBookmarks, BookmarkButton } from "@/components/bookmarks";
+import { useBookmarks, BookmarkButtonWithAuth } from "@/components/bookmarks";
 
 export function ToolBookmarkButton({
   slug,
@@ -16,7 +16,7 @@ export function ToolBookmarkButton({
   const bookmarks = useBookmarks();
   return (
     <div className="shrink-0 mt-1">
-      <BookmarkButton
+      <BookmarkButtonWithAuth
         tool={{ slug, name, url, category }}
         bookmarks={bookmarks}
       />

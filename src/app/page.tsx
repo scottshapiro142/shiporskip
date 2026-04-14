@@ -1,14 +1,15 @@
 import { Badge } from "@/components/ui/badge";
-import { getLatestTools, getNewsArticles, getToolIcon } from "@/lib/db/queries";
-import { Flame, ArrowRight, MessageSquare, Rocket, XCircle } from "lucide-react";
+import { getLatestTools, getNewsArticles, getFeaturedShippyAward, getToolIcon } from "@/lib/db/queries";
+import { Flame, ArrowRight, Rocket, XCircle } from "lucide-react";
 import Link from "next/link";
 import { HeroBanner } from "@/components/hero-banner";
 import { ToolIcon } from "@/components/tool-icon";
 
 export default async function Home() {
-  const [tools, newsArticles] = await Promise.all([
+  const [tools, newsArticles, featuredAward] = await Promise.all([
     getLatestTools(),
     getNewsArticles(),
+    getFeaturedShippyAward(),
   ]);
 
   // Prepare hero data from the 5 most recent tools
@@ -16,6 +17,7 @@ export default async function Home() {
     const shipCount = t.reviews.filter((r) => r.verdict === "ship").length;
     const topReview = t.reviews[0];
     return {
+      type: "tool" as const,
       slug: t.slug,
       name: t.name,
       tagline: t.tagline,
@@ -32,11 +34,29 @@ export default async function Home() {
     };
   });
 
-  const latestTools = tools.filter((t) => !heroTools.some((h) => h.slug === t.slug));
+  // Add featured award as first slide if it exists
+  const heroSlides = featuredAward
+    ? [
+        {
+          type: "award" as const,
+          slug: featuredAward.slug,
+          name: featuredAward.name,
+          tagline: featuredAward.tagline,
+          url: featuredAward.url,
+          weekStart: featuredAward.weekStart,
+          year: featuredAward.year,
+          displayTitle: featuredAward.displayTitle,
+          panelistQuotes: featuredAward.panelistQuotes,
+        },
+        ...heroTools,
+      ]
+    : heroTools;
+
+  const latestTools = tools.filter((t) => !heroTools.some((h) => h.slug === t.slug && h.type === "tool"));
 
   return (
     <div className="space-y-6">
-      <HeroBanner tools={heroTools} />
+      <HeroBanner slides={heroSlides} />
 
       <hr className="border-border" />
 
@@ -82,6 +102,9 @@ export default async function Home() {
                       <span className="text-[10px] text-muted-foreground font-mono">
                         {tool.category}
                       </span>
+                      <span className="text-[10px] text-muted-foreground/60 font-mono">
+                        Reviewed {tool.date}
+                      </span>
                       {tool.aiType === "ai-native" && (
                         <span className="text-[9px] text-ship font-mono">AI</span>
                       )}
@@ -91,12 +114,6 @@ export default async function Home() {
                     </div>
                   </div>
                   <div className="shrink-0 flex items-center gap-3 mt-1">
-                    <div className="flex flex-col items-center gap-0.5">
-                      <MessageSquare className="size-4 text-muted-foreground" />
-                      <span className="text-xs text-muted-foreground font-mono">
-                        {tool.reviews.length}
-                      </span>
-                    </div>
                     <div className={`flex flex-col items-center gap-0.5 rounded-lg border px-3 py-2 ${
                       consensus === "ship"
                         ? "border-ship/20 hover:bg-ship-bg"

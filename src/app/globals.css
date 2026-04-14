@@ -178,3 +178,16 @@ body {
 .animate-hero-smoke-1 { animation: hero-smoke-1 1s ease-out infinite; }
 .animate-hero-smoke-2 { animation: hero-smoke-2 1.2s ease-out infinite 0.15s; }
 .animate-hero-smoke-3 { animation: hero-smoke-3 1.4s ease-out infinite 0.3s; }
+
+/* Custom breakpoint for navigation (800px) */
+@media (min-width: 800px) {
+  .hide-above-800 {
+    display: none !important;
+  }
+}
+
+@media (max-width: 799px) {
+  .hide-below-800 {
+    display: none !important;
+  }
+}

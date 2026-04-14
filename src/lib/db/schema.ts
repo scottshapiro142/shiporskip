@@ -79,3 +79,14 @@ export const newsArticles = pgTable("news_articles", {
   takes: jsonb("takes").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export const shippyAwards = pgTable("shippy_awards", {
+  id: serial("id").primaryKey(),
+  weekStart: text("week_start").notNull(), // ISO date string for Monday of the award week
+  year: integer("year").notNull(),
+  toolId: integer("tool_id").references(() => tools.id).notNull(),
+  displayTitle: text("display_title"), // Optional: "Week 12: Best AI Coding Assistant"
+  panelistQuotes: jsonb("panelist_quotes").notNull(), // Array of { reviewerId, quote, reviewerName }
+  featured: boolean("featured").notNull().default(true), // Show on homepage
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

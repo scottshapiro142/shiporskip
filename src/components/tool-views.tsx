@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { useBookmarks, BookmarkButton } from "@/components/bookmarks";
+import { useBookmarks, BookmarkButtonWithAuth } from "@/components/bookmarks";
 import {
   ExternalLink,
   LayoutGrid,
@@ -94,7 +94,7 @@ function GridView({ tools, bookmarks, voteCounts }: { tools: ToolData[]; bookmar
         const communityTotal = communityShip + communitySkip;
         return (
           <Link
-            key={`${tool.slug}-${idx}`}
+            key={tool.slug}
             href={`/tool/${tool.slug}`}
             className="group rounded-lg border border-border bg-card p-4 hover:border-border/80 hover:bg-card/80 transition-all flex flex-col"
           >
@@ -113,9 +113,14 @@ function GridView({ tools, bookmarks, voteCounts }: { tools: ToolData[]; bookmar
                   </h3>
                   {isJustAdded(tool.date) && <JustAddedBadge />}
                 </div>
-                <span className="text-[10px] text-muted-foreground">
-                  {tool.category}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-muted-foreground">
+                    {tool.category}
+                  </span>
+                  <span className="text-[9px] text-muted-foreground/60 font-mono">
+                    Reviewed {tool.date}
+                  </span>
+                </div>
               </div>
               {consensus === "ship" ? (
                 <span className="text-[10px] font-bold uppercase text-ship bg-ship-bg border border-ship/20 px-2 py-0.5 rounded shrink-0">
@@ -170,7 +175,7 @@ function GridView({ tools, bookmarks, voteCounts }: { tools: ToolData[]; bookmar
                 ) : (
                   <span className="text-[10px] text-muted-foreground/50">No community votes yet</span>
                 )}
-                <BookmarkButton
+                <BookmarkButtonWithAuth
                   tool={{ slug: tool.slug, name: tool.name, url: tool.url, category: tool.category }}
                   bookmarks={bookmarks}
                 />
@@ -247,7 +252,7 @@ function ListView({ tools }: { tools: ToolData[] }) {
                       ))}
                     </div>
                     <span className="text-xs text-muted-foreground font-mono">
-                      {tool.date}
+                      Reviewed {tool.date}
                     </span>
                   </div>
                 </div>
@@ -418,7 +423,7 @@ function TableView({
                   </span>
                 </td>
                 <td className="px-4 py-3 text-right text-xs text-muted-foreground font-mono hidden lg:table-cell">
-                  {tool.date}
+                  Reviewed {tool.date}
                 </td>
               </tr>
             );
