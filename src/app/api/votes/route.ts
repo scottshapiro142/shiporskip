@@ -3,6 +3,22 @@ import { db, schema } from "@/lib/db";
 import { eq, and, sql } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 
+async function ensureUser(nextAuthId: string, email?: string, name?: string) {
+  const existing = await db
+    .select()
+    .from(schema.users)
+    .where(eq(schema.users.nextAuthId, nextAuthId))
+    .limit(1);
+  if (existing.length > 0) return existing[0];
+
+  // Create a new user record
+  const [newUser] = await db
+    .insert(schema.users)
+    .values({ nextAuthId, email: email || "", name: name || "User" })
+    .returning();
+  return newUser;
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const slug = searchParams.get("slug");
@@ -91,24 +107,8 @@ export async function POST(request: Request) {
     }
 
     // Find or create user
-    let users = await db
-      .select()
-      .from(schema.users)
-      .where(eq(schema.users.nextAuthId, session.user.id))
-      .limit(1);
-    if (users.length === 0) {
-      const [newUser] = await db
-        .insert(schema.users)
-        .values({
-          nextAuthId: session.user.id,
-          email: session.user.email || "",
-          name: session.user.name || "User"
-        })
-        .returning();
-      users = [newUser];
-    }
-
-    const dbUserId = users[0].id;
+    const dbUser = await ensureUser(session.user.id, session.user.email || "", session.user.name || "");
+    const dbUserId = dbUser.id;
     const toolId = tools[0].id;
 
     // Check for existing vote

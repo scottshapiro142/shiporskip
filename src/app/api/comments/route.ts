@@ -3,6 +3,22 @@ import { db, schema } from "@/lib/db";
 import { eq, and, desc } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 
+async function ensureUser(nextAuthId: string, email?: string, name?: string) {
+  const existing = await db
+    .select()
+    .from(schema.users)
+    .where(eq(schema.users.nextAuthId, nextAuthId))
+    .limit(1);
+  if (existing.length > 0) return existing[0];
+
+  // Create a new user record
+  const [newUser] = await db
+    .insert(schema.users)
+    .values({ nextAuthId, email: email || "", name: name || "User" })
+    .returning();
+  return newUser;
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const slug = searchParams.get("slug");
@@ -117,22 +133,6 @@ export async function POST(request: Request) {
   } catch (error) {
     return NextResponse.json({ error: String(error) }, { status: 500 });
   }
-}
-
-async function ensureUser(nextAuthId: string, email: string, name: string) {
-  const existing = await db
-    .select()
-    .from(schema.users)
-    .where(eq(schema.users.nextAuthId, nextAuthId))
-    .limit(1);
-  if (existing.length > 0) return existing[0];
-
-  // Create a new user record
-  const [newUser] = await db
-    .insert(schema.users)
-    .values({ nextAuthId, email, name })
-    .returning();
-  return newUser;
 }
 
 function formatTimeAgo(date: Date): string {
