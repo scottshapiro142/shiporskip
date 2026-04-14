@@ -1,21 +1,14 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
-import Apple from "next-auth/providers/apple";
 import { z } from "zod";
 
-// Build providers array - only include OAuth providers if credentials are available
+// Build providers array - only include Google if credentials are available
 const providers = [
   ...(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET
     ? [Google({
         clientId: process.env.AUTH_GOOGLE_ID,
         clientSecret: process.env.AUTH_GOOGLE_SECRET,
-      })]
-    : []),
-  ...(process.env.AUTH_APPLE_ID && process.env.AUTH_APPLE_SECRET
-    ? [Apple({
-        clientId: process.env.AUTH_APPLE_ID,
-        clientSecret: process.env.AUTH_APPLE_SECRET,
       })]
     : []),
   Credentials({
