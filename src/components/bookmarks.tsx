@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Bookmark, X, Lock } from "lucide-react";
+import { Bookmark, X } from "lucide-react";
 import Link from "next/link";
-import { useUser, SignInButton } from "@clerk/nextjs";
 import { getToolIcon } from "@/lib/utils-tools";
 
 interface BookmarkedTool {
@@ -13,18 +12,19 @@ interface BookmarkedTool {
   category: string;
 }
 
+const STORAGE_KEY = "ship-or-skip-bookmarks";
+
 export function useBookmarks() {
   const [bookmarks, setBookmarks] = useState<BookmarkedTool[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   const refresh = async () => {
     try {
-      const res = await fetch("/api/bookmarks");
-      const data = await res.json();
-      console.log("Bookmarks response:", data);
-      setBookmarks(data.bookmarks || []);
-    } catch (err) {
-      console.error("Bookmarks fetch error:", err);
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        setBookmarks(JSON.parse(stored));
+      }
+    } catch {
       setBookmarks([]);
     } finally {
       setLoaded(true);
@@ -45,21 +45,12 @@ export function useBookmarks() {
       setBookmarks((prev) => [...prev, tool]);
     }
 
-    try {
-      const res = await fetch("/api/bookmarks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug: tool.slug, relationship: "bookmark" }),
-      });
+    // Save to localStorage
+    const next = wasBookmarked
+      ? bookmarks.filter((b) => b.slug !== tool.slug)
+      : [...bookmarks, tool];
 
-      if (!res.ok) {
-        // Revert on error
-        await refresh();
-      }
-    } catch {
-      // Revert on error
-      await refresh();
-    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   };
 
   const isBookmarked = (slug: string) => bookmarks.some((b) => b.slug === slug);
@@ -101,29 +92,7 @@ export function BookmarkButtonWithAuth({
   tool: BookmarkedTool;
   bookmarks: ReturnType<typeof useBookmarks>;
 }) {
-  const { isSignedIn, isLoaded } = useUser();
   const active = bookmarks.isBookmarked(tool.slug);
-
-  if (!isLoaded) {
-    return (
-      <div className="p-1.5 rounded-md">
-        <Bookmark className="size-4 text-muted-foreground/40" />
-      </div>
-    );
-  }
-
-  if (!isSignedIn) {
-    return (
-      <div className="flex items-center gap-1.5">
-        <Lock className="size-3 text-muted-foreground/60" />
-        <SignInButton mode="modal">
-          <button className="text-xs text-muted-foreground/80 hover:text-foreground transition-colors">
-            Sign in to bookmark
-          </button>
-        </SignInButton>
-      </div>
-    );
-  }
 
   return (
     <button
@@ -145,26 +114,28 @@ export function BookmarkButtonWithAuth({
 }
 
 export function BookmarksSlideIn() {
-  const { isSignedIn, isLoaded } = useUser();
   const [open, setOpen] = useState(false);
-  const bookmarks = useBookmarks();
+  const [bookmarks, setBookmarks] = useState<BookmarkedTool[]>([]);
 
   useEffect(() => {
     if (open) {
-      bookmarks.refresh();
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) setBookmarks(JSON.parse(stored));
+        else setBookmarks([]);
+      } catch {
+        setBookmarks([]);
+      }
     }
   }, [open]);
 
-  const remove = async (slug: string) => {
-    await fetch("/api/bookmarks", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug }),
-    });
-    bookmarks.refresh();
+  const remove = (slug: string) => {
+    const next = bookmarks.filter((b) => b.slug !== slug);
+    setBookmarks(next);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   };
 
-  const bookmarkCount = bookmarks.bookmarks.length;
+  const bookmarkCount = bookmarks.length;
 
   return (
     <>
@@ -206,24 +177,7 @@ export function BookmarksSlideIn() {
         </div>
 
         <div className="p-4 overflow-y-auto h-[calc(100%-57px)]">
-          {!bookmarks.loaded ? (
-            <div className="text-center py-12">
-              <p className="text-sm text-muted-foreground">Loading...</p>
-            </div>
-          ) : !isSignedIn ? (
-            <div className="text-center py-12">
-              <Lock className="size-8 text-muted-foreground/30 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">Sign in to save bookmarks</p>
-              <p className="text-xs text-muted-foreground/60 mt-1">
-                Bookmarks are saved to your account
-              </p>
-              <SignInButton mode="modal">
-                <button className="mt-4 px-4 py-2 rounded-md bg-foreground text-background text-sm font-medium hover:bg-foreground/90 transition-colors">
-                  Sign In
-                </button>
-              </SignInButton>
-            </div>
-          ) : bookmarks.bookmarks.length === 0 ? (
+          {bookmarks.length === 0 ? (
             <div className="text-center py-12">
               <Bookmark className="size-8 text-muted-foreground/30 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">No bookmarks yet</p>
@@ -233,7 +187,7 @@ export function BookmarksSlideIn() {
             </div>
           ) : (
             <div className="space-y-2">
-              {bookmarks.bookmarks.map((tool) => (
+              {bookmarks.map((tool) => (
                 <div
                   key={tool.slug}
                   className="flex items-center gap-3 rounded-lg border border-border p-3 group"

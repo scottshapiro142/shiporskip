@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { useBookmarks, BookmarkButtonWithAuth } from "@/components/bookmarks";
+import { useBookmarks, BookmarkButton } from "@/components/bookmarks";
 import {
   ExternalLink,
   LayoutGrid,
@@ -175,7 +175,7 @@ function GridView({ tools, bookmarks, voteCounts }: { tools: ToolData[]; bookmar
                 ) : (
                   <span className="text-[10px] text-muted-foreground/50">No community votes yet</span>
                 )}
-                <BookmarkButtonWithAuth
+                <BookmarkButton
                   tool={{ slug: tool.slug, name: tool.name, url: tool.url, category: tool.category }}
                   bookmarks={bookmarks}
                 />
