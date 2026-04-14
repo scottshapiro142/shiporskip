@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       const reviewInsights = shipReviews.map((r) => ({
         reviewer: r.reviewer,
         verdict: r.verdict,
-        reasoning: r.reasoning || "",
+        reasoning: r.take || "",
       }));
 
       return {
