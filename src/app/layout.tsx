@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
-import { ClerkProvider } from "@clerk/nextjs";
+import { NextAuthProvider } from "@/components/providers/next-auth";
 import { SiteNav } from "@/components/site-nav";
 import { BookmarksSlideIn } from "@/components/bookmarks";
 
@@ -20,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider>
+    <NextAuthProvider>
       <html lang="en" className={cn("dark", "font-sans", geist.variable)}>
         <body className="min-h-screen bg-background text-foreground antialiased">
           <SiteNav />
@@ -29,6 +29,6 @@ export default function RootLayout({
           </main>
         </body>
       </html>
-    </ClerkProvider>
+    </NextAuthProvider>
   );
 }

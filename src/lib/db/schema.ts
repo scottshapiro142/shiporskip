@@ -19,7 +19,8 @@ export const tools = pgTable("tools", {
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
-  clerkId: text("clerk_id").notNull().unique(),
+  clerkId: text("clerk_id").unique(),
+  nextAuthId: text("next_auth_id").unique(),
   name: text("name").notNull(),
   email: text("email"),
   avatar: text("avatar"),

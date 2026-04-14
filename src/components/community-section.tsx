@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useUser, SignInButton } from "@clerk/nextjs";
+import { useSession } from "next-auth/react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Rocket, XCircle, Lock, MessageSquare } from "lucide-react";
@@ -16,7 +17,7 @@ interface Comment {
 }
 
 export function CommunitySection({ slug }: { slug: string }) {
-  const { isSignedIn, isLoaded, user } = useUser();
+  const { data: session, status } = useSession();
 
   // Vote state
   const [shipCount, setShipCount] = useState(0);
@@ -48,7 +49,7 @@ export function CommunitySection({ slug }: { slug: string }) {
   }, [slug]);
 
   const handleVote = async (verdict: "ship" | "skip") => {
-    if (!isSignedIn) return;
+    if (status !== "authenticated") return;
     setVoteLoading(true);
 
     const wasVote = userVote;
@@ -85,13 +86,13 @@ export function CommunitySection({ slug }: { slug: string }) {
   };
 
   const handleComment = async () => {
-    if (!newComment.trim() || !user) return;
+    if (!newComment.trim() || status !== "authenticated") return;
     setCommentLoading(true);
 
     const optimistic: Comment = {
       id: `temp-${Date.now()}`,
-      user: user.fullName || user.username || "User",
-      avatar: user.imageUrl,
+      user: session?.user?.name || "User",
+      avatar: session?.user?.image || "",
       text: newComment.trim(),
       time: "Just now",
       verdict: userVote,
@@ -118,7 +119,7 @@ export function CommunitySection({ slug }: { slug: string }) {
 
   const total = shipCount + skipCount;
 
-  if (!isLoaded) return null;
+  if (status === "loading") return null;
 
   return (
     <section>
@@ -128,14 +129,14 @@ export function CommunitySection({ slug }: { slug: string }) {
 
       {/* Vote + comment in one card */}
       <div className="rounded-lg border border-border bg-card p-5">
-        {!isSignedIn ? (
+        {status !== "authenticated" ? (
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Lock className="size-4 text-muted-foreground" />
               <span className="text-sm text-muted-foreground">
-                <SignInButton mode="modal">
-                  <button className="text-foreground hover:underline cursor-pointer font-medium">Sign in</button>
-                </SignInButton>
+                <Link href="/sign-in" className="text-foreground hover:underline cursor-pointer font-medium">
+                  Sign in
+                </Link>
                 {" "}to vote and comment
               </span>
             </div>
@@ -203,7 +204,7 @@ export function CommunitySection({ slug }: { slug: string }) {
             {/* Comment input */}
             <div className="flex gap-3 pt-2 border-t border-border">
               <img
-                src={user?.imageUrl}
+                src={session?.user?.image || ""}
                 alt=""
                 className="size-7 rounded-full shrink-0 mt-1"
               />

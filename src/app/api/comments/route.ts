@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
-import { eq, and, desc, sql } from "drizzle-orm";
-import { auth } from "@clerk/nextjs/server";
+import { eq, and, desc } from "drizzle-orm";
+import { auth } from "@/lib/auth";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -77,8 +77,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const { userId } = await auth();
-  if (!userId) {
+  const session = await auth();
+  if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
     }
 
     // Find or create user record
-    const dbUser = await ensureUser(userId);
+    const dbUser = await ensureUser(session.user.id, session.user.email || "", session.user.name || "");
 
     if (type === "tool") {
       const tools = await db
@@ -119,18 +119,18 @@ export async function POST(request: Request) {
   }
 }
 
-async function ensureUser(clerkId: string) {
+async function ensureUser(nextAuthId: string, email: string, name: string) {
   const existing = await db
     .select()
     .from(schema.users)
-    .where(eq(schema.users.clerkId, clerkId))
+    .where(eq(schema.users.nextAuthId, nextAuthId))
     .limit(1);
   if (existing.length > 0) return existing[0];
 
-  // Create a new user record — Clerk profile data will be updated via webhook later
+  // Create a new user record
   const [newUser] = await db
     .insert(schema.users)
-    .values({ clerkId, name: "User" })
+    .values({ nextAuthId, email, name })
     .returning();
   return newUser;
 }

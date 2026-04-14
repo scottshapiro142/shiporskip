@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useUser, SignInButton } from "@clerk/nextjs";
+import { useSession } from "next-auth/react";
+import Link from "next/link";
 import { Rocket, XCircle, Lock } from "lucide-react";
 
 export function UserVote({ slug }: { slug: string }) {
-  const { isSignedIn, isLoaded } = useUser();
+  const { data: session, status } = useSession();
   const [shipCount, setShipCount] = useState(0);
   const [skipCount, setSkipCount] = useState(0);
   const [userVote, setUserVote] = useState<string | null>(null);
@@ -22,7 +23,7 @@ export function UserVote({ slug }: { slug: string }) {
   }, [slug]);
 
   const handleVote = async (verdict: "ship" | "skip") => {
-    if (!isSignedIn) return;
+    if (status !== "authenticated") return;
     setLoading(true);
 
     const wasVote = userVote;
@@ -60,16 +61,16 @@ export function UserVote({ slug }: { slug: string }) {
 
   const total = shipCount + skipCount;
 
-  if (!isLoaded) return null;
+  if (status === "loading") return null;
 
-  if (!isSignedIn) {
+  if (status !== "authenticated") {
     return (
       <div className="flex items-center gap-3 text-sm">
         <Lock className="size-3.5 text-muted-foreground" />
         <span className="text-muted-foreground">
-          <SignInButton mode="modal">
-            <button className="text-foreground hover:underline cursor-pointer">Sign in</button>
-          </SignInButton>
+          <Link href="/sign-in" className="text-foreground hover:underline cursor-pointer">
+            Sign in
+          </Link>
           {" "}to vote
         </span>
       </div>

@@ -1,13 +1,11 @@
 import { NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { eq, and } from "drizzle-orm";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 
 export async function GET(request: Request) {
-  const { userId } = await auth();
-  console.log("Bookmarks GET - userId:", userId);
-
-  if (!userId) {
+  const session = await auth();
+  if (!session?.user?.id) {
     return NextResponse.json({ bookmarks: [] });
   }
 
@@ -15,10 +13,8 @@ export async function GET(request: Request) {
     const users = await db
       .select({ id: schema.users.id })
       .from(schema.users)
-      .where(eq(schema.users.clerkId, userId))
+      .where(eq(schema.users.nextAuthId, session.user.id))
       .limit(1);
-
-    console.log("Bookmarks GET - users found:", users.length);
 
     if (users.length === 0) {
       return NextResponse.json({ bookmarks: [] });
@@ -40,7 +36,6 @@ export async function GET(request: Request) {
         )
       );
 
-    console.log("Bookmarks GET - userTools:", userTools.length);
     return NextResponse.json({ bookmarks: userTools });
   } catch (error) {
     console.error("Bookmarks GET error:", error);
@@ -49,8 +44,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const { userId } = await auth();
-  if (!userId) {
+  const session = await auth();
+  if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -74,12 +69,16 @@ export async function POST(request: Request) {
     let users = await db
       .select()
       .from(schema.users)
-      .where(eq(schema.users.clerkId, userId))
+      .where(eq(schema.users.nextAuthId, session.user.id))
       .limit(1);
     if (users.length === 0) {
       const [newUser] = await db
         .insert(schema.users)
-        .values({ clerkId: userId, name: "User" })
+        .values({
+          nextAuthId: session.user.id,
+          email: session.user.email || "",
+          name: session.user.name || "User"
+        })
         .returning();
       users = [newUser];
     }
@@ -120,8 +119,8 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const { userId } = await auth();
-  if (!userId) {
+  const session = await auth();
+  if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -145,7 +144,7 @@ export async function DELETE(request: Request) {
     const users = await db
       .select({ id: schema.users.id })
       .from(schema.users)
-      .where(eq(schema.users.clerkId, userId))
+      .where(eq(schema.users.nextAuthId, session.user.id))
       .limit(1);
 
     if (users.length === 0) {

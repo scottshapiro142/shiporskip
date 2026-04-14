@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useUser, SignInButton } from "@clerk/nextjs";
+import { useSession } from "next-auth/react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Separator } from "@/components/ui/separator";
 import { Lock } from "lucide-react";
 
 interface Comment {
@@ -16,7 +16,7 @@ interface Comment {
 }
 
 export function Comments({ slug, type }: { slug: string; type: "tool" | "news" }) {
-  const { isSignedIn, isLoaded, user } = useUser();
+  const { data: session, status } = useSession();
   const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState("");
   const [loading, setLoading] = useState(false);
@@ -31,14 +31,14 @@ export function Comments({ slug, type }: { slug: string; type: "tool" | "news" }
   }, [slug, type]);
 
   const handleSubmit = async () => {
-    if (!newComment.trim() || !user) return;
+    if (!newComment.trim() || status !== "authenticated") return;
     setLoading(true);
 
     // Optimistic add
     const optimistic: Comment = {
       id: `temp-${Date.now()}`,
-      user: user.fullName || user.username || "User",
-      avatar: user.imageUrl,
+      user: session?.user?.name || "User",
+      avatar: session?.user?.image || "",
       text: newComment.trim(),
       time: "Just now",
     };
@@ -64,20 +64,20 @@ export function Comments({ slug, type }: { slug: string; type: "tool" | "news" }
     }
   };
 
-  if (!isLoaded) return null;
+  if (status === "loading") return null;
 
-  if (!isSignedIn) {
+  if (status !== "authenticated") {
     return (
       <div className="rounded-lg border border-border bg-card p-6 text-center">
         <Lock className="size-5 text-muted-foreground mx-auto mb-3" />
         <p className="text-sm text-muted-foreground mb-3">
           Sign in to join the discussion
         </p>
-        <SignInButton mode="modal">
-          <Button variant="outline" size="sm">
+        <Link href="/sign-in">
+          <button className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-4 py-2">
             Sign in to comment
-          </Button>
-        </SignInButton>
+          </button>
+        </Link>
       </div>
     );
   }

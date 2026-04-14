@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
 import { eq, and, sql } from "drizzle-orm";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -39,12 +39,12 @@ export async function GET(request: Request) {
 
     // Get current user's vote
     let userVote: string | null = null;
-    const { userId } = await auth();
-    if (userId) {
+    const session = await auth();
+    if (session?.user?.id) {
       const users = await db
         .select({ id: schema.users.id })
         .from(schema.users)
-        .where(eq(schema.users.clerkId, userId))
+        .where(eq(schema.users.nextAuthId, session.user.id))
         .limit(1);
 
       if (users.length > 0) {
@@ -69,8 +69,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const { userId } = await auth();
-  if (!userId) {
+  const session = await auth();
+  if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -94,12 +94,16 @@ export async function POST(request: Request) {
     let users = await db
       .select()
       .from(schema.users)
-      .where(eq(schema.users.clerkId, userId))
+      .where(eq(schema.users.nextAuthId, session.user.id))
       .limit(1);
     if (users.length === 0) {
       const [newUser] = await db
         .insert(schema.users)
-        .values({ clerkId: userId, name: "User" })
+        .values({
+          nextAuthId: session.user.id,
+          email: session.user.email || "",
+          name: session.user.name || "User"
+        })
         .returning();
       users = [newUser];
     }
