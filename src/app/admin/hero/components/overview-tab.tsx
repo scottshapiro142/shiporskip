@@ -7,9 +7,11 @@ import { Button } from '@/components/ui/button';
 import {
   getLiveHeroConfig,
   getHeroConfigurations,
+  restorePreviousHero,
 } from '../actions';
-import { ArrowRight, Calendar, Clock, Sparkles } from 'lucide-react';
+import { ArrowRight, Calendar, Clock, Sparkles, History } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 interface HeroItem {
   id: string;
@@ -42,6 +44,10 @@ export function OverviewTab() {
   const [liveConfig, setLiveConfig] = useState<HeroConfiguration | null>(null);
   const [recentDrafts, setRecentDrafts] = useState<HeroConfiguration[]>([]);
   const [loading, setLoading] = useState(true);
+  const [restoring, setRestoring] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     async function loadData() {
@@ -116,6 +122,18 @@ export function OverviewTab() {
 
   return (
     <div className="space-y-6">
+      {/* Success/Error Messages */}
+      {success && (
+        <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-md">
+          {success}
+        </div>
+      )}
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-md">
+          {error}
+        </div>
+      )}
+
       {/* Live Configuration */}
       <Card>
         <CardHeader>
@@ -129,14 +147,43 @@ export function OverviewTab() {
                 Currently displayed on the homepage
               </p>
             </div>
-            {liveConfig && (
-              <Link href={`/admin/hero?config=${liveConfig.id}`}>
-                <Button variant="outline" size="sm">
-                  Edit
-                  <ArrowRight className="ml-2 size-4" />
+            <div className="flex items-center gap-2">
+              {liveConfig && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={async () => {
+                    if (!confirm('Restore previous hero configuration? This will replace the current hero.')) {
+                      return;
+                    }
+                    try {
+                      setRestoring(true);
+                      setError(null);
+                      setSuccess(null);
+                      await restorePreviousHero();
+                      setSuccess('Previous hero restored successfully');
+                      router.refresh();
+                    } catch (error) {
+                      setError(error instanceof Error ? error.message : 'Failed to restore');
+                    } finally {
+                      setRestoring(false);
+                    }
+                  }}
+                  disabled={restoring}
+                >
+                  <History className="mr-2 h-4 w-4" />
+                  {restoring ? 'Restoring...' : 'Restore previous'}
                 </Button>
-              </Link>
-            )}
+              )}
+              {liveConfig && (
+                <Link href={`/admin/hero?config=${liveConfig.id}`}>
+                  <Button variant="outline" size="sm">
+                    Edit
+                    <ArrowRight className="ml-2 size-4" />
+                  </Button>
+                </Link>
+              )}
+            </div>
           </div>
         </CardHeader>
         <CardContent>

@@ -48,7 +48,7 @@ export function getSessionId(): string {
 
 /**
  * Track a hero analytics event
- * Sends event to Vercel Analytics if available
+ * Sends event to Vercel Analytics if available and stores in localStorage
  */
 export function trackHeroEvent(event: HeroEvent): void {
   if (typeof window === 'undefined') return;
@@ -82,6 +82,24 @@ export function trackHeroEvent(event: HeroEvent): void {
   } catch (error) {
     console.warn('Failed to store analytics event:', error);
   }
+
+  // Send to database for persistent analytics
+  // The API will automatically use the current published config if none is provided
+  fetch('/api/analytics/hero', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      variantType: event.variant,
+      slideIndex: event.slideIndex || 0,
+      slideType: event.slideType || 'tool',
+      eventType: event.type,
+      sessionId: event.sessionId,
+      timestamp: new Date(event.timestamp).toISOString(),
+    }),
+  }).catch((err) => {
+    // Silent fail - don't break UX
+    console.error('Failed to send analytics to database:', err);
+  });
 }
 
 /**
