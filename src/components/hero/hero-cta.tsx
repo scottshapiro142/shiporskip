@@ -12,7 +12,7 @@ export function HeroCTA({ href, children, onClick }: HeroCTAProps) {
     <Link
       href={href}
       onClick={onClick}
-      className="group inline-flex items-center gap-1.5 rounded-md bg-foreground text-background px-4 py-2 text-sm font-medium hover:bg-foreground/90 transition-colors"
+      className="group inline-flex items-center gap-1.5 rounded-md bg-foreground text-background px-6 py-3 text-sm font-medium hover:bg-foreground/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       {children}
       <ArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />

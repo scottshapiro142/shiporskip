@@ -73,7 +73,7 @@ export function HeroCarousel<T extends HeroSlide>({
         <div className="flex items-center gap-2 mt-6">
           <button
             onClick={prev}
-            className="p-2 text-muted-foreground hover:text-foreground transition-colors"
+            className="p-3 text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2"
             aria-label="Previous slide"
           >
             <ChevronLeft className="size-3.5" />
@@ -83,16 +83,17 @@ export function HeroCarousel<T extends HeroSlide>({
               <button
                 key={s.slug}
                 onClick={() => goTo(i)}
-                className={`h-1 rounded-full transition-all duration-300 ${
-                  i === activeIndex ? "w-6 bg-foreground" : "w-2 bg-muted-foreground/20 hover:bg-muted-foreground/40"
+                className={`h-3 w-3 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ${
+                  i === activeIndex ? "bg-foreground scale-125" : "bg-muted-foreground/20 hover:bg-muted-foreground/40"
                 }`}
                 aria-label={`Go to slide ${i + 1}`}
+                aria-current={i === activeIndex ? "true" : undefined}
               />
             ))}
           </div>
           <button
             onClick={next}
-            className="p-2 text-muted-foreground hover:text-foreground transition-colors"
+            className="p-3 text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2"
             aria-label="Next slide"
           >
             <ChevronRight className="size-3.5" />
