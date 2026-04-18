@@ -35,7 +35,7 @@ interface HeroAward {
   panelistQuotes: Array<{ reviewerName: string; quote: string }> | null;
 }
 
-type HeroSlide = HeroTool | HeroAward;
+export type HeroSlide = HeroTool | HeroAward;
 
 export function HeroBanner({ slides }: { slides: HeroSlide[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
