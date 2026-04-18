@@ -2,12 +2,27 @@
 
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
-import { Bookmark, User, LogOut } from "lucide-react";
-import { useState } from "react";
+import { Bookmark, User, LogOut, Shield } from "lucide-react";
+import { useState, useEffect } from "react";
+import { isAdmin } from "@/lib/actions/user";
 
 export function NavAuth() {
   const { data: session, status } = useSession();
   const [open, setOpen] = useState(false);
+  const [isUserAdmin, setIsUserAdmin] = useState(false);
+
+  // Sync user to database and check admin status when session changes
+  useEffect(() => {
+    if (session?.user) {
+      // Sync user to database (non-blocking)
+      fetch('/api/auth/sync-user', { method: 'POST' }).catch(console.error);
+
+      // Check if user is admin
+      isAdmin().then(setIsUserAdmin).catch(() => setIsUserAdmin(false));
+    } else {
+      setIsUserAdmin(false);
+    }
+  }, [session]);
 
   if (status === "loading") {
     return (
@@ -38,6 +53,16 @@ export function NavAuth() {
                 <Bookmark className="size-4" />
                 My Bookmarks
               </Link>
+              {isUserAdmin && (
+                <Link
+                  href="/admin/awards"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors"
+                >
+                  <Shield className="size-4" />
+                  Admin
+                </Link>
+              )}
               <button
                 onClick={() => {
                   signOut();

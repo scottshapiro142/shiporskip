@@ -5,6 +5,9 @@ import Link from "next/link";
 import { HeroBanner } from "@/components/hero-banner";
 import { ToolIcon } from "@/components/tool-icon";
 
+// Force dynamic rendering to fetch fresh data on each request
+export const dynamic = 'force-dynamic';
+
 export default async function Home() {
   const [tools, newsArticles, featuredAward] = await Promise.all([
     getLatestTools(),

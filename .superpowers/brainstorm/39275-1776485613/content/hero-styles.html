@@ -1,0 +1,192 @@
+<h2>6 Hero Visual Style Variations</h2>
+<p class="subtitle">Which visual direction resonates most for Ship or Skip?</p>
+
+<div class="cards">
+  <!-- Style 1: Minimalist Typography -->
+  <div class="card" data-choice="minimal" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup">
+        <div class="mockup-header">Style 1: Minimalist Typography</div>
+        <div class="mockup-body" style="padding: 40px; background: #fff;">
+          <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 3px; color: #999; margin-bottom: 20px;">Featured Review</div>
+          <div style="font-size: 42px; font-weight: 800; line-height: 1.1; margin-bottom: 30px;">
+            <span style="color: #000;">Cursor.</span><br>
+            <span style="color: #666; font-weight: 400;">The AI pair programmer that writes code with you</span>
+          </div>
+          <div style="border-top: 1px solid #eee; padding-top: 20px; display: flex; gap: 40px; align-items: center;">
+            <button style="background: #000; color: #fff; padding: 14px 28px; border: none; font-weight: 600;">Read Review →</button>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span style="color: #22c55e; font-size: 20px;">🚀</span>
+              <span style="font-weight: 700; color: #22c55e;">4</span>
+              <span style="color: #ddd;">/</span>
+              <span style="color: #ef4444; font-size: 20px;">✕</span>
+              <span style="font-weight: 700; color: #ef4444;">1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Minimalist Typography</h3>
+      <p>Clean, text-focused with generous whitespace. Let the content speak through typography hierarchy alone.</p>
+    </div>
+  </div>
+
+  <!-- Style 2: Bold Color Block -->
+  <div class="card" data-choice="bold-color" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup">
+        <div class="mockup-header">Style 2: Bold Color Block</div>
+        <div class="mockup-body" style="padding: 40px; background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);">
+          <div style="background: rgba(255,255,255,0.95); padding: 32px; border-radius: 16px;">
+            <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #22c55e; margin-bottom: 12px;">⚡ Featured</div>
+            <div style="font-size: 32px; font-weight: 800; line-height: 1.2; margin-bottom: 16px;">
+              <span style="color: #000;">Cursor</span>
+            </div>
+            <div style="font-size: 14px; color: #666; margin-bottom: 20px;">The AI pair programmer that writes code with you</div>
+            <div style="display: flex; align-items: center; gap: 20px;">
+              <button style="background: #22c55e; color: #fff; padding: 12px 24px; border: none; font-weight: 600; border-radius: 8px;">Read Review →</button>
+              <div style="background: #f0fdf4; padding: 8px 16px; border-radius: 6px;">
+                <span style="font-weight: 700; color: #22c55e;">🚀 4-1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Bold Color Block</h3>
+      <p>Strong gradient background with the verdict color (green for ship). High energy, impossible to miss.</p>
+    </div>
+  </div>
+
+  <!-- Style 3: Card Grid Layout -->
+  <div class="card" data-choice="card-grid" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup">
+        <div class="mockup-header">Style 3: Card Grid Layout</div>
+        <div class="mockup-body" style="padding: 32px; background: #f8fafc;">
+          <div style="font-size: 18px; font-weight: 700; margin-bottom: 20px; text-align: center;">Latest Reviews</div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+            <div style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+              <div style="width: 48px; height: 48px; background: #f1f5f9; border-radius: 8px; margin-bottom: 12px;"></div>
+              <div style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">Cursor</div>
+              <div style="font-size: 11px; color: #666; margin-bottom: 12px;">AI programmer</div>
+              <div style="background: #dcfce7; color: #22c55e; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; text-align: center;">🚀 SHIP 4-1</div>
+            </div>
+            <div style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+              <div style="width: 48px; height: 48px; background: #f1f5f9; border-radius: 8px; margin-bottom: 12px;"></div>
+              <div style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">v0.dev</div>
+              <div style="font-size: 11px; color: #666; margin-bottom: 12px;">AI UI generator</div>
+              <div style="background: #fee2e2; color: #ef4444; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; text-align: center;">✕ SKIP 2-3</div>
+            </div>
+            <div style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+              <div style="width: 48px; height: 48px; background: #f1f5f9; border-radius: 8px; margin-bottom: 12px;"></div>
+              <div style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">Replit</div>
+              <div style="font-size: 11px; color: #666; margin-bottom: 12px;">AI workspace</div>
+              <div style="background: #dcfce7; color: #22c55e; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; text-align: center;">🚀 SHIP 5-0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Card Grid Layout</h3>
+      <p>Show multiple tools at once in a clean card grid. Great for scanning and comparing verdicts quickly.</p>
+    </div>
+  </div>
+
+  <!-- Style 4: Split Screen -->
+  <div class="card" data-choice="split-screen" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup">
+        <div class="mockup-header">Style 4: Split Screen (Enhanced)</div>
+        <div style="display: flex; height: 280px;">
+          <div style="width: 45%; background: linear-gradient(135deg, #1e293b 0%, #334155 100%); display: flex; align-items: center; justify-content: center; padding: 32px;">
+            <div style="width: 120px; height: 120px; background: rgba(255,255,255,0.1); border-radius: 20px; display: flex; align-items: center; justify-content: center;">
+              <div style="font-size: 48px;">⚡</div>
+            </div>
+          </div>
+          <div style="width: 55%; padding: 40px; background: #fff;">
+            <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #22c55e; font-weight: 700; margin-bottom: 16px;">🏆 SHIPPED BY PANEL</div>
+            <div style="font-size: 28px; font-weight: 800; line-height: 1.2; margin-bottom: 12px;">
+              <span style="color: #000;">Cursor</span>
+            </div>
+            <div style="font-size: 13px; color: #666; margin-bottom: 20px; line-height: 1.5;">The AI pair programmer that writes code with you</div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <button style="background: #000; color: #fff; padding: 12px 24px; border: none; font-weight: 600; border-radius: 8px;">Full Review →</button>
+              <div style="font-size: 13px; color: #666;">
+                <span style="color: #22c55e; font-weight: 700;">4</span> ship · <span style="color: #ef4444; font-weight: 700;">1</span> skip
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Split Screen (Enhanced)</h3>
+      <p>Bold visual division. Icon/marks on left, details on right. Similar to current but with more dramatic contrast.</p>
+    </div>
+  </div>
+
+  <!-- Style 5: Verdict-Focused -->
+  <div class="card" data-choice="verdict-focused" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup">
+        <div class="mockup-header">Style 5: Verdict-Focused</div>
+        <div class="mockup-body" style="padding: 0;">
+          <div style="background: #22c55e; padding: 60px 40px; text-align: center; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
+            <div style="position: absolute; bottom: -30px; left: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.08); border-radius: 50%;"></div>
+            <div style="position: relative; z-index: 1;">
+              <div style="font-size: 72px; margin-bottom: 16px;">🚀</div>
+              <div style="font-size: 48px; font-weight: 900; color: #fff; letter-spacing: 2px; margin-bottom: 12px;">SHIP IT</div>
+              <div style="font-size: 20px; color: rgba(255,255,255,0.9); font-weight: 600; margin-bottom: 8px;">Cursor</div>
+              <div style="font-size: 14px; color: rgba(255,255,255,0.8); margin-bottom: 24px;">The AI pair programmer that writes code with you</div>
+              <button style="background: #fff; color: #22c55e; padding: 14px 32px; border: none; font-weight: 700; border-radius: 8px; font-size: 14px;">Read the Review →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Verdict-Focused</h3>
+      <p>Make the verdict the hero. Giant "SHIP IT" stamp with the tool name secondary. Bold, emotional, shareable.</p>
+    </div>
+  </div>
+
+  <!-- Style 6: Social Proof -->
+  <div class="card" data-choice="social-proof" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup">
+        <div class="mockup-header">Style 6: Social Proof</div>
+        <div class="mockup-body" style="padding: 32px; background: linear-gradient(to bottom, #f8fafc 0%, #fff 100%);">
+          <div style="text-align: center; margin-bottom: 24px;">
+            <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #666; margin-bottom: 8px;">Featured Tool</div>
+            <div style="font-size: 24px; font-weight: 800; color: #000;">Cursor</div>
+          </div>
+
+          <div style="background: #fff; border: 2px solid #e5e7eb; border-radius: 16px; padding: 24px; margin-bottom: 20px;">
+            <div style="display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px;">
+              <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px;">PG</div>
+              <div style="flex: 1;">
+                <div style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">Paul Graham</div>
+                <div style="font-size: 12px; color: #666;">Y Combinator</div>
+              </div>
+              <div style="background: #dcfce7; color: #22c55e; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;">🚀 SHIP</div>
+            </div>
+            <div style="font-size: 14px; color: #334155; line-height: 1.6; font-style: italic;">"This is how programming should feel. It's like having a really smart engineer sitting next to you."</div>
+          </div>
+
+          <div style="display: flex; justify-content: center; gap: 12px;">
+            <button style="background: #000; color: #fff; padding: 12px 24px; border: none; font-weight: 600; border-radius: 8px; font-size: 13px;">See All 5 Reviews →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>Social Proof</h3>
+      <p>Lead with the reviewer quote and credentials. Trust through authority. Great for showcasing your panel.</p>
+    </div>
+  </div>
+</div>

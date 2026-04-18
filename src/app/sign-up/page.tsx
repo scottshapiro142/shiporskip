@@ -1,10 +1,24 @@
 import Link from "next/link";
+import { signUp } from "./actions";
 
-export default function SignUpPage() {
+export default async function SignUpPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const params = await searchParams;
+  const errorMessage = params.error;
+
   return (
     <div className="flex justify-center pt-12">
       <div className="w-full max-w-md p-8 rounded-lg border border-border bg-card">
         <h1 className="text-2xl font-bold text-center mb-6">Sign Up</h1>
+
+        {errorMessage && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-800">
+            {errorMessage}
+          </div>
+        )}
 
         <div className="space-y-3">
           <form
@@ -49,14 +63,22 @@ export default function SignUpPage() {
             </div>
           </div>
 
-          <form
-            action={async (formData: FormData) => {
-              "use server";
-              // For MVP: sign up just redirects to sign in
-              // OAuth providers handle user creation automatically
-            }}
-            className="space-y-4"
-          >
+          <form action={signUp} className="space-y-4">
+            <div>
+              <label htmlFor="name" className="block text-sm font-medium mb-1.5">
+                Name
+              </label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                autoComplete="name"
+                className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground"
+                placeholder="Your name"
+              />
+            </div>
+
             <div>
               <label htmlFor="email" className="block text-sm font-medium mb-1.5">
                 Email
@@ -81,22 +103,21 @@ export default function SignUpPage() {
                 name="password"
                 type="password"
                 required
+                minLength={8}
                 autoComplete="new-password"
                 className="w-full px-3 py-2 rounded-md border border-input bg-background text-foreground"
                 placeholder="•••••••••"
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                Must be at least 8 characters
+              </p>
             </div>
-
-            <p className="text-xs text-muted-foreground">
-              Email sign up is not yet available. Please use Google to continue.
-            </p>
 
             <button
               type="submit"
-              disabled
-              className="w-full py-2 rounded-md bg-muted text-muted-foreground font-medium cursor-not-allowed"
+              className="w-full py-2 rounded-md bg-foreground text-background font-medium hover:bg-foreground/90 transition-colors"
             >
-              Sign Up (Coming Soon)
+              Sign Up
             </button>
           </form>
         </div>

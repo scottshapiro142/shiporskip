@@ -107,12 +107,9 @@ function GridView({ tools, bookmarks, voteCounts }: { tools: ToolData[]; bookmar
                 className="size-9 rounded-lg bg-muted shrink-0 mt-0.5"
               />
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-semibold text-sm text-card-foreground group-hover:text-foreground transition-colors truncate">
-                    {tool.name}
-                  </h3>
-                  {isJustAdded(tool.date) && <JustAddedBadge />}
-                </div>
+                <h3 className="font-semibold text-sm text-card-foreground group-hover:text-foreground transition-colors truncate">
+                  {tool.name}
+                </h3>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] text-muted-foreground">
                     {tool.category}
@@ -175,10 +172,13 @@ function GridView({ tools, bookmarks, voteCounts }: { tools: ToolData[]; bookmar
                 ) : (
                   <span className="text-[10px] text-muted-foreground/50">No community votes yet</span>
                 )}
-                <BookmarkButton
-                  tool={{ slug: tool.slug, name: tool.name, url: tool.url, category: tool.category }}
-                  bookmarks={bookmarks}
-                />
+                <div className="flex items-center gap-2">
+                  {isJustAdded(tool.date) && <JustAddedBadge />}
+                  <BookmarkButton
+                    tool={{ slug: tool.slug, name: tool.name, url: tool.url, category: tool.category }}
+                    bookmarks={bookmarks}
+                  />
+                </div>
               </div>
             </div>
           </Link>

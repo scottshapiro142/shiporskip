@@ -3,6 +3,9 @@ import { ToolViews } from "@/components/tool-views";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
+// Force dynamic rendering to fetch fresh data on each request
+export const dynamic = 'force-dynamic';
+
 export default async function AllToolsPage({
   searchParams,
 }: {

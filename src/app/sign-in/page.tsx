@@ -1,17 +1,38 @@
 import Link from "next/link";
+import { signIn } from "./actions";
 
-export default function SignInPage() {
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ registered?: string; error?: string }>;
+}) {
+  const params = await searchParams;
+  const justRegistered = params.registered === "true";
+  const errorMessage = params.error;
+
   return (
     <div className="flex justify-center pt-12">
       <div className="w-full max-w-md p-8 rounded-lg border border-border bg-card">
         <h1 className="text-2xl font-bold text-center mb-6">Sign In</h1>
 
+        {justRegistered && !errorMessage && (
+          <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-md text-sm text-green-800">
+            Account created successfully! Please sign in with your credentials.
+          </div>
+        )}
+
+        {errorMessage && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-800">
+            {errorMessage}
+          </div>
+        )}
+
         <div className="space-y-3">
           <form
             action={async () => {
               "use server";
-              const { signIn } = await import("@/lib/auth");
-              await signIn("google", { redirectTo: "/" });
+              const { signIn: authSignIn } = await import("@/lib/auth");
+              await authSignIn("google", { redirectTo: "/" });
             }}
           >
             <button
@@ -49,23 +70,7 @@ export default function SignInPage() {
             </div>
           </div>
 
-          <form
-            action={async (formData: FormData) => {
-              "use server";
-              const email = formData.get("email") as string;
-              const password = formData.get("password") as string;
-
-              if (email && password && email.includes("@")) {
-                const { signIn } = await import("@/lib/auth");
-                await signIn("credentials", {
-                  email,
-                  password,
-                  redirectTo: "/",
-                });
-              }
-            }}
-            className="space-y-4"
-          >
+          <form action={signIn} className="space-y-4">
             <div>
               <label htmlFor="email" className="block text-sm font-medium mb-1.5">
                 Email
@@ -106,7 +111,7 @@ export default function SignInPage() {
         </div>
 
         <p className="mt-4 text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{" "}
+          Don't have an account?{" "}
           <Link href="/sign-up" className="text-foreground hover:underline">
             Sign up
           </Link>

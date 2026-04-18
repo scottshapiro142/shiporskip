@@ -7,6 +7,9 @@ const REVIEWER_POOL = [
   { id: "skeptic", name: "The Skeptic", role: "Reality Check", avatar: "skeptic-critic-2026" },
   { id: "creator", name: "The Creator", role: "Content & Design", avatar: "creator-artist-2026" },
   { id: "futurist", name: "The Futurist", role: "Big Picture", avatar: "futurist-vision-2026" },
+  { id: "founder", name: "The Founder", role: "Business & Market", avatar: "founder-business-2026" },
+  { id: "pm", name: "The PM", role: "Product Strategy", avatar: "pm-product-2026" },
+  { id: "designer", name: "The Designer", role: "UX & Aesthetics", avatar: "designer-ux-2026" },
 ];
 
 const REVIEWER_CONTEXT = REVIEWER_POOL.map(
@@ -37,7 +40,7 @@ Write a news article about this:
 - body: 2-4 paragraphs covering what happened, why it matters, and key details. Informative, not hype.
 - takes: 3-4 reviewer perspectives from these personas:
 ${REVIEWER_CONTEXT}
-  Each take should be 2-3 sentences from that persona's unique angle. Use the exact reviewerId, reviewerName, reviewerRole, and reviewerAvatar values. Pick 3-4 of the 4 reviewers — not all are required.`,
+  Each take should be 2-3 sentences from that persona's unique angle. Use the exact reviewerId, reviewerName, reviewerRole, and reviewerAvatar values. Pick 3-4 of the 7 reviewers — not all are required.`,
       experimental_output: Output.object({ schema: generatedNewsSchema }),
     });
 
@@ -94,7 +97,7 @@ Write a tool review for:
 - aiType: "ai-native" (built around AI), "ai-integrated" (AI added to existing product), or "tool" (not primarily AI)
 - reviews: 3-4 reviewer verdicts from these personas:
 ${REVIEWER_CONTEXT}
-  Each reviewer gives a "ship" or "skip" verdict and a 2-3 sentence take explaining why. Use the exact reviewerId, reviewerName, reviewerRole, and reviewerAvatar values.
+  Each reviewer gives a "ship" or "skip" verdict and a 2-3 sentence take explaining why. Use the exact reviewerId, reviewerName, reviewerRole, and reviewerAvatar values. Pick 3-4 of the 7 reviewers — not all are required.
 - sentiment: Platform sentiment for 2-4 platforms (Reddit, Twitter/X, Hacker News, Product Hunt).${sentimentHint}
   For Hacker News: ${hnSentiment ? "Use the REAL scraped values above." : "Estimate (this is AI-generated, not real data)."}
   For other platforms: Estimate as before (positive + negative + neutral should roughly equal 100, sampleSize is an estimate).

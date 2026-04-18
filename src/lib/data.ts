@@ -95,6 +95,27 @@ export const reviewers: Reviewer[] = [
     avatar: "futurist-vision-2026",
     style: "Where does this fit in the AI landscape?",
   },
+  {
+    id: "founder",
+    name: "The Founder",
+    role: "Business & Market",
+    avatar: "founder-business-2026",
+    style: "Evaluates market fit, pricing, and business viability. Would users pay for this?",
+  },
+  {
+    id: "pm",
+    name: "The PM",
+    role: "Product Strategy",
+    avatar: "pm-product-2026",
+    style: "Analyzes user experience, feature quality, and competitive differentiation. Does this solve real user problems?",
+  },
+  {
+    id: "designer",
+    name: "The Designer",
+    role: "UX & Aesthetics",
+    avatar: "designer-ux-2026",
+    style: "Judges interface quality, visual polish, and user experience. Is this delightful to use?",
+  },
 ];
 
 export const sampleTools: Tool[] = [
