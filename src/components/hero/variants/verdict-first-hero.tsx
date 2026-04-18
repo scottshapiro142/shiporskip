@@ -1,0 +1,66 @@
+"use client";
+
+import { HeroSlide } from "../hero-carousel";
+import { HeroCTA } from "../hero-cta";
+import { trackCTAClick, getHeroVariant } from "@/lib/hero-variant";
+
+interface VerdictFirstHeroProps {
+  slide: HeroSlide & {
+    name: string;
+    tagline: string;
+    category: string;
+    shipCount?: number;
+    totalReviews?: number;
+  };
+  index: number;
+}
+
+export function VerdictFirstHero({ slide, index }: VerdictFirstHeroProps) {
+  // Only show tool slides in this variant
+  if (slide.type !== "tool") {
+    return null;
+  }
+
+  const shipCount = slide.shipCount ?? 0;
+  const skipCount = (slide.totalReviews ?? 0) - shipCount;
+
+  const handleCTAClick = () => {
+    trackCTAClick(getHeroVariant(), index, slide.type);
+  };
+
+  return (
+    <div className="flex items-start gap-5">
+      {/* Icon placeholder - ToolIcon integration in Task 14 */}
+      <div className="size-20 md:size-24 rounded-2xl bg-muted shrink-0 mt-1 flex items-center justify-center text-3xl">
+        ⚡
+      </div>
+
+      <div className="flex-1 min-w-0">
+        {/* Verdict label - LEADS with ship/skip count */}
+        <div className="flex items-center gap-2 mb-3">
+          <span className="text-[10px] font-mono text-ship uppercase tracking-widest">
+            🚀 Shipped {shipCount}-{skipCount}
+          </span>
+          <span className="text-[10px] text-muted-foreground">·</span>
+          <span className="text-[10px] text-muted-foreground font-mono">
+            {slide.category}
+          </span>
+        </div>
+
+        {/* Large tool name (36px), smaller tagline (20px) */}
+        <h2 className="text-2xl md:text-4xl font-bold tracking-tight leading-[1.1] mb-3">
+          <span className="text-foreground">{slide.name}.</span>{" "}
+          <span className="text-lg md:text-xl text-muted-foreground">{slide.tagline}</span>
+        </h2>
+
+        {/* CTA button */}
+        <HeroCTA
+          href={`/tool/${slide.slug}`}
+          onClick={handleCTAClick}
+        >
+          Read review
+        </HeroCTA>
+      </div>
+    </div>
+  );
+}
