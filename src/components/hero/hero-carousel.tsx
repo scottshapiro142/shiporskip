@@ -73,7 +73,7 @@ export function HeroCarousel<T extends HeroSlide>({
         <div className="flex items-center gap-2 mt-6">
           <button
             onClick={prev}
-            className="p-1 text-muted-foreground hover:text-foreground transition-colors"
+            className="p-2 text-muted-foreground hover:text-foreground transition-colors"
             aria-label="Previous slide"
           >
             <ChevronLeft className="size-3.5" />
@@ -92,7 +92,7 @@ export function HeroCarousel<T extends HeroSlide>({
           </div>
           <button
             onClick={next}
-            className="p-1 text-muted-foreground hover:text-foreground transition-colors"
+            className="p-2 text-muted-foreground hover:text-foreground transition-colors"
             aria-label="Next slide"
           >
             <ChevronRight className="size-3.5" />

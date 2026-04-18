@@ -36,7 +36,7 @@ export function SingleLineHero({ slide, index }: SingleLineHeroProps) {
           </span>
         </div>
 
-        <h2 className="text-2xl md:text-4xl font-bold tracking-tight leading-[1.1] mb-8 text-foreground max-w-4xl">
+        <h2 className="text-2xl md:text-4xl font-bold tracking-tight leading-[1.1] mb-8 text-foreground max-w-4xl break-words">
           {slide.name}. {slide.tagline}
         </h2>
 

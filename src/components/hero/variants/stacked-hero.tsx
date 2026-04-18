@@ -37,7 +37,7 @@ export function StackedHero({ slide, index }: StackedHeroProps) {
           </span>
         </div>
 
-        <h2 className="text-4xl md:text-6xl font-black tracking-tight leading-[1] mb-2 text-foreground" style={{ letterSpacing: '-0.02em' }}>
+        <h2 className="text-4xl md:text-6xl font-black tracking-tight leading-[1] mb-2 text-foreground break-words" style={{ letterSpacing: '-0.02em' }}>
           {slide.name}
         </h2>
 
@@ -45,7 +45,7 @@ export function StackedHero({ slide, index }: StackedHeroProps) {
           {slide.tagline}
         </p>
 
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-4 md:gap-8 flex-wrap">
           <HeroCTA href={`/tool/${slide.slug}`} onClick={handleCTAClick}>
             Read review
           </HeroCTA>
