@@ -15,6 +15,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Validate enum values
+    const validEventTypes = ['view', 'cta_click', 'carousel_nav'];
+    const validSlideTypes = ['tool', 'award'];
+
+    if (!validEventTypes.includes(event.eventType)) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid event type' },
+        { status: 400 }
+      );
+    }
+
+    if (event.slideType && !validSlideTypes.includes(event.slideType)) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid slide type' },
+        { status: 400 }
+      );
+    }
+
     // If configId is not provided, use the current published config
     let configId = event.configId;
     if (!configId) {
@@ -33,6 +51,20 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Validate timestamp
+    let timestamp: Date;
+    if (event.timestamp) {
+      timestamp = new Date(event.timestamp);
+      if (isNaN(timestamp.getTime())) {
+        return NextResponse.json(
+          { success: false, error: 'Invalid timestamp format' },
+          { status: 400 }
+        );
+      }
+    } else {
+      timestamp = new Date();
+    }
+
     await db.insert(heroAnalytics).values({
       configId: configId,
       variantType: event.variantType,
@@ -40,7 +72,7 @@ export async function POST(request: NextRequest) {
       slideType: event.slideType || 'tool',
       eventType: event.eventType,
       sessionId: event.sessionId,
-      timestamp: new Date(event.timestamp),
+      timestamp: timestamp,
     });
 
     return NextResponse.json({ success: true });

@@ -511,60 +511,52 @@ export async function getHeroAnalyticsSummary(configId: string, days: number = 3
 }
 
 export async function restorePreviousHero() {
-  // Get current published config
-  const currentPublished = await db
-    .select()
-    .from(heroConfigurations)
-    .where(eq(heroConfigurations.status, 'published'))
-    .orderBy(desc(heroConfigurations.publishedAt))
-    .limit(1);
+  // Use a transaction to ensure atomicity and prevent race conditions
+  return await db.transaction(async (tx) => {
+    // Get current published config
+    const currentPublished = await tx
+      .select()
+      .from(heroConfigurations)
+      .where(eq(heroConfigurations.status, 'published'))
+      .orderBy(desc(heroConfigurations.publishedAt))
+      .limit(1);
 
-  if (!currentPublished.length) {
-    throw new Error('No published hero configuration found');
-  }
+    if (!currentPublished.length) {
+      throw new Error('No published hero configuration found');
+    }
 
-  // Archive current config
-  await db
-    .update(heroConfigurations)
-    .set({ status: 'archived' })
-    .where(eq(heroConfigurations.id, currentPublished[0].id));
+    // Archive current config
+    await tx
+      .update(heroConfigurations)
+      .set({ status: 'archived' })
+      .where(eq(heroConfigurations.id, currentPublished[0].id));
 
-  // Get most recent archived config (before the one we just archived)
-  const previousConfigs = await db
-    .select()
-    .from(heroConfigurations)
-    .where(eq(heroConfigurations.status, 'archived'))
-    .orderBy(desc(heroConfigurations.publishedAt))
-    .limit(2);
+    // Get most recent archived configs (including the one we just archived)
+    const previousConfigs = await tx
+      .select()
+      .from(heroConfigurations)
+      .where(eq(heroConfigurations.status, 'archived'))
+      .orderBy(desc(heroConfigurations.publishedAt))
+      .limit(2);
 
-  // We need at least one previous archived config (excluding the one we just archived)
-  if (previousConfigs.length < 2) {
-    // If we only have one (the one we just archived), restore it
-    await db
+    if (previousConfigs.length === 0) {
+      throw new Error('No previous configuration to restore');
+    }
+
+    // Restore the previous config (skip the one we just archived if there are 2+)
+    const targetIndex = previousConfigs.length >= 2 ? 1 : 0;
+    const [restored] = await tx
       .update(heroConfigurations)
       .set({
         status: 'published',
         publishedAt: new Date(),
       })
-      .where(eq(heroConfigurations.id, previousConfigs[0].id));
+      .where(eq(heroConfigurations.id, previousConfigs[targetIndex].id))
+      .returning();
 
     revalidatePath('/');
     revalidatePath('/admin/hero');
 
-    return previousConfigs[0];
-  }
-
-  // Re-publish the previous config (second in list, since first is the one we just archived)
-  await db
-    .update(heroConfigurations)
-    .set({
-      status: 'published',
-      publishedAt: new Date(),
-    })
-    .where(eq(heroConfigurations.id, previousConfigs[1].id));
-
-  revalidatePath('/');
-  revalidatePath('/admin/hero');
-
-  return previousConfigs[1];
+    return restored;
+  });
 }
