@@ -5,6 +5,7 @@ import { VerdictBadge } from "../verdict-badge";
 import { HeroCTA } from "../hero-cta";
 import { trackCTAClick } from "@/lib/hero-variant";
 import { getHeroVariant } from "@/lib/hero-variant";
+import { ToolIcon } from "@/components/tool-icon";
 
 interface SingleLineHeroProps {
   slide: HeroSlide;
@@ -25,7 +26,7 @@ export function SingleLineHero({ slide, index }: SingleLineHeroProps) {
   return (
     <div className="flex items-start gap-5">
       <div className="size-20 md:size-24 rounded-2xl bg-muted shrink-0 mt-1 flex items-center justify-center overflow-hidden">
-        <div className="text-4xl">⚡</div>
+        <ToolIcon url={slide.url} name={slide.name} size={128} className="size-14 md:size-16 object-contain" />
       </div>
 
       <div className="flex-1 min-w-0">

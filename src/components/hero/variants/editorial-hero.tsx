@@ -5,12 +5,14 @@ import { ReviewQuote } from "../review-quote";
 import { VerdictBadge } from "../verdict-badge";
 import { HeroCTA } from "../hero-cta";
 import { trackCTAClick, getHeroVariant } from "@/lib/hero-variant";
+import { ToolIcon } from "@/components/tool-icon";
 
 interface EditorialHeroProps {
   slide: HeroSlide & {
     name: string;
     tagline: string;
     category?: string;
+    url?: string;
     shipCount?: number;
     totalReviews?: number;
     topQuote?: string | null;
@@ -34,9 +36,8 @@ export function EditorialHero({ slide, index }: EditorialHeroProps) {
 
   return (
     <div className="flex items-start gap-5">
-      {/* Icon placeholder - ToolIcon integration in Task 14 */}
-      <div className="size-20 md:size-24 rounded-2xl bg-muted shrink-0 mt-1 flex items-center justify-center text-3xl">
-        ⚡
+      <div className="size-20 md:size-24 rounded-2xl bg-muted shrink-0 mt-1 flex items-center justify-center overflow-hidden">
+        <ToolIcon url={slide.url} name={slide.name} size={128} className="size-14 md:size-16 object-contain" />
       </div>
 
       <div className="flex-1 min-w-0">
