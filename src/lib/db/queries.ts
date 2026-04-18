@@ -118,6 +118,11 @@ export async function getNewsArticles(): Promise<NewsArticle[]> {
   return rows.map((row) => mapNewsRow(row));
 }
 
+/** Get latest 6 news articles for new homepage */
+export async function getLatestNewsForNewHome() {
+  return getNewsArticles().then(articles => articles.slice(0, 6));
+}
+
 /** Get a single news article by slug */
 export async function getNewsArticleBySlug(slug: string): Promise<NewsArticle | null> {
   const rows = await db
