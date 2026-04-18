@@ -1,5 +1,8 @@
 import { pgTable, text, timestamp, integer, boolean, jsonb, serial, uniqueIndex } from "drizzle-orm/pg-core";
 
+// Hero schema exports
+export * from './schema/hero';
+
 export const tools = pgTable("tools", {
   id: serial("id").primaryKey(),
   slug: text("slug").notNull().unique(),
