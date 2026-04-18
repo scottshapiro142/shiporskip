@@ -54,14 +54,24 @@ export function NavAuth() {
                 My Bookmarks
               </Link>
               {isUserAdmin && (
-                <Link
-                  href="/admin/awards"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors"
-                >
-                  <Shield className="size-4" />
-                  Admin
-                </Link>
+                <>
+                  <Link
+                    href="/admin/awards"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors"
+                  >
+                    <Shield className="size-4" />
+                    Admin
+                  </Link>
+                  <Link
+                    href="/admin/hero"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors"
+                  >
+                    <Shield className="size-4" />
+                    Hero Admin
+                  </Link>
+                </>
               )}
               <button
                 onClick={() => {
