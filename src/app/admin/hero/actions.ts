@@ -265,3 +265,61 @@ export async function searchAwards(query: string) {
 
   return results;
 }
+
+export async function updateVariantDistribution(
+  configId: string,
+  variants: Array<{ variantType: string; trafficPercentage: number }>
+) {
+  // Validate percentages sum to 100%
+  const totalPercentage = variants.reduce(
+    (sum, v) => sum + v.trafficPercentage,
+    0
+  );
+
+  if (totalPercentage !== 100) {
+    throw new Error(
+      `Variant distribution must sum to 100%. Current total: ${totalPercentage}%`
+    );
+  }
+
+  // Validate each variant has valid percentage
+  for (const variant of variants) {
+    if (variant.trafficPercentage < 0 || variant.trafficPercentage > 100) {
+      throw new Error(
+        `Invalid percentage for variant ${variant.variantType}: ${variant.trafficPercentage}%. Must be between 0 and 100.`
+      );
+    }
+  }
+
+  // Delete existing variants for this config
+  await db.delete(heroVariants).where(eq(heroVariants.configId, configId));
+
+  // Insert new variants
+  if (variants.length > 0) {
+    await db.insert(heroVariants).values(
+      variants.map((v) => ({
+        configId,
+        variantType: v.variantType,
+        trafficPercentage: v.trafficPercentage,
+      }))
+    );
+  }
+
+  revalidatePath('/admin/hero');
+  revalidatePath('/');
+}
+
+export async function forceVariant(configId: string, variantType: string) {
+  // Delete existing variants for this config
+  await db.delete(heroVariants).where(eq(heroVariants.configId, configId));
+
+  // Set single forced variant with 100% traffic
+  await db.insert(heroVariants).values({
+    configId,
+    variantType,
+    trafficPercentage: 100,
+  });
+
+  revalidatePath('/admin/hero');
+  revalidatePath('/');
+}
