@@ -9,19 +9,34 @@ export async function getHeroConfigurations(filters?: {
   status?: 'draft' | 'published' | 'scheduled' | 'archived';
   limit?: number;
 }) {
-  let query = db.select().from(heroConfigurations);
-
   if (filters?.status) {
-    query = query.where(eq(heroConfigurations.status, filters.status));
+    if (filters?.limit) {
+      return await db
+        .select()
+        .from(heroConfigurations)
+        .where(eq(heroConfigurations.status, filters.status))
+        .orderBy(desc(heroConfigurations.createdAt))
+        .limit(filters.limit);
+    }
+    return await db
+      .select()
+      .from(heroConfigurations)
+      .where(eq(heroConfigurations.status, filters.status))
+      .orderBy(desc(heroConfigurations.createdAt));
   }
-
-  query = query.orderBy(desc(heroConfigurations.createdAt));
 
   if (filters?.limit) {
-    query = query.limit(filters.limit);
+    return await db
+      .select()
+      .from(heroConfigurations)
+      .orderBy(desc(heroConfigurations.createdAt))
+      .limit(filters.limit);
   }
 
-  return await query;
+  return await db
+    .select()
+    .from(heroConfigurations)
+    .orderBy(desc(heroConfigurations.createdAt));
 }
 
 export async function getHeroConfiguration(id: string) {
@@ -322,4 +337,34 @@ export async function forceVariant(configId: string, variantType: string) {
 
   revalidatePath('/admin/hero');
   revalidatePath('/');
+}
+
+export async function scheduleHeroConfiguration(
+  configId: string,
+  scheduledFor: Date
+) {
+  if (scheduledFor < new Date()) {
+    throw new Error('Cannot schedule in the past. Choose a future date.');
+  }
+
+  const [config] = await db
+    .update(heroConfigurations)
+    .set({
+      status: 'scheduled',
+      scheduledFor,
+      updatedAt: new Date(),
+    })
+    .where(eq(heroConfigurations.id, configId))
+    .returning();
+
+  revalidatePath('/admin/hero');
+  return config;
+}
+
+export async function getScheduledConfigurations() {
+  return await db
+    .select()
+    .from(heroConfigurations)
+    .where(eq(heroConfigurations.status, 'scheduled'))
+    .orderBy(heroConfigurations.scheduledFor);
 }
