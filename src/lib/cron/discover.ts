@@ -112,3 +112,90 @@ export async function discoverCandidates(): Promise<Candidate[]> {
   console.log(`[discover] Found ${all.length} unique candidates (RSS: ${rss.length}, HN: ${hn.length}, AI: ${ai.length})`);
   return all;
 }
+
+/** Fetch Hacker News comments for a URL and analyze sentiment */
+export async function getHNSentiment(toolUrl: string): Promise<{
+  positive: number;
+  negative: number;
+  neutral: number;
+  sampleSize: number;
+  topMention: string;
+} | null> {
+  try {
+    // Search HN for discussions about this tool
+    const domain = new URL(toolUrl).hostname;
+    const searchUrl = `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(domain)}&tags=comment,story&restrictSearchableAttributes=url`;
+
+    const res = await fetch(searchUrl);
+    if (!res.ok) throw new Error(`HN Search API ${res.status}`);
+    const data = await res.json();
+
+    if (!data.hits || data.hits.length === 0) {
+      console.log(`[sentiment] No HN discussions found for ${domain}`);
+      return null;
+    }
+
+    // Get unique story IDs that have comments
+    const storyIds = [...new Set(data.hits.map((h: any) => h.objectID).slice(0, 5))];
+
+    // Fetch comments for these stories
+    const comments: string[] = [];
+    for (const storyId of storyIds) {
+      const itemUrl = `https://hn.algolia.com/api/v1/items/${storyId}`;
+      const itemRes = await fetch(itemUrl);
+      if (!itemRes.ok) continue;
+      const itemData = await itemRes.json();
+
+      // Extract comment text recursively
+      const extractComments = (children: any[]) => {
+        for (const child of children) {
+          if (child.text && child.text.length > 20) {
+            comments.push(child.text);
+          }
+          if (child.children) {
+            extractComments(child.children);
+          }
+        }
+      };
+
+      if (itemData.children) {
+        extractComments(itemData.children);
+      }
+    }
+
+    if (comments.length === 0) {
+      console.log(`[sentiment] No HN comments found for ${domain}`);
+      return null;
+    }
+
+    // Use Claude to analyze sentiment
+    const { text } = await generateText({
+      model: "anthropic/claude-sonnet-4.6" as any,
+      prompt: `Analyze the sentiment of these ${comments.length} Hacker News comments about ${domain}.
+Comments:
+${comments.slice(0, 20).map((c, i) => `${i + 1}. ${c.slice(0, 300)}`).join("\n")}
+
+Respond ONLY with a JSON object:
+{
+  "positive": <percentage>,
+  "negative": <percentage>,
+  "neutral": <percentage>,
+  "sampleSize": ${comments.length},
+  "topMention": "<most interesting or representative quote from comments, under 100 chars>"
+}
+
+Positive = enthusiastic, praising, recommending.
+Negative = critical, warning, dismissing.
+Neutral = factual, questioning, mixed.
+Ensure positive + negative + neutral = 100.`,
+    });
+
+    const sentiment = JSON.parse(text);
+    console.log(`[sentiment] HN sentiment for ${domain}:`, sentiment);
+
+    return sentiment;
+  } catch (err) {
+    console.error(`[sentiment] Failed to get HN sentiment for ${toolUrl}:`, err);
+    return null;
+  }
+}

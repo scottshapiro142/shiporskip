@@ -49,8 +49,29 @@ ${REVIEWER_CONTEXT}
 }
 
 /** Generate a full tool entry from a filtered candidate */
-export async function generateToolEntry(candidate: FilterResult): Promise<GeneratedTool | null> {
+export async function generateToolEntry(
+  candidate: FilterResult,
+  hnSentiment?: {
+    positive: number;
+    negative: number;
+    neutral: number;
+    sampleSize: number;
+    topMention: string;
+  } | null
+): Promise<GeneratedTool | null> {
   try {
+    const sentimentHint = hnSentiment
+      ? `\nFor Hacker News, use these REAL scraped values:
+  - platform: "Hacker News"
+  - positive: ${hnSentiment.positive}
+  - negative: ${hnSentiment.negative}
+  - neutral: ${hnSentiment.neutral}
+  - sampleSize: ${hnSentiment.sampleSize}
+  - topMention: "${hnSentiment.topMention}"
+
+For other platforms (Reddit, Twitter/X, Product Hunt), estimate as before.`
+      : "";
+
     const { experimental_output } = await generateText({
       model: "anthropic/claude-sonnet-4.6" as any,
       prompt: `You are a tech reviewer writing for "Ship or Skip", a site where AI tools get reviewed by a panel of opinionated personas who vote "ship" (recommend) or "skip" (don't recommend).
@@ -74,7 +95,10 @@ Write a tool review for:
 - reviews: 3-4 reviewer verdicts from these personas:
 ${REVIEWER_CONTEXT}
   Each reviewer gives a "ship" or "skip" verdict and a 2-3 sentence take explaining why. Use the exact reviewerId, reviewerName, reviewerRole, and reviewerAvatar values.
-- sentiment: Estimated platform sentiment for 2-4 platforms (Reddit, Twitter/X, Hacker News, Product Hunt). positive + negative + neutral should roughly equal 100. sampleSize is an estimate. Note: this is AI-estimated, not scraped.`,
+- sentiment: Platform sentiment for 2-4 platforms (Reddit, Twitter/X, Hacker News, Product Hunt).${sentimentHint}
+  For Hacker News: ${hnSentiment ? "Use the REAL scraped values above." : "Estimate (this is AI-generated, not real data)."}
+  For other platforms: Estimate as before (positive + negative + neutral should roughly equal 100, sampleSize is an estimate).
+  ${hnSentiment ? "" : "Note: this is AI-estimated, not scraped."}`,
       experimental_output: Output.object({ schema: generatedToolSchema }),
     });
 

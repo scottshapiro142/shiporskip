@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { discoverCandidates } from "@/lib/cron/discover";
+import { discoverCandidates, getHNSentiment } from "@/lib/cron/discover";
 import { filterCandidates } from "@/lib/cron/filter";
 import { generateNewsArticle, generateToolEntry } from "@/lib/cron/generate";
 import { insertNewsArticle, insertTool } from "@/lib/db/queries";
 
-export const maxDuration = 300;
+export const maxDuration = 120; // 2 minutes - parallel processing should be much faster
 
 export async function POST(request: NextRequest) {
   // Verify cron secret
@@ -37,40 +37,53 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Phase 3: Generate & Insert
-    console.log(`[cron] Phase 3: Generating content for ${approved.length} items...`);
-    let newsInserted = 0;
-    let toolsInserted = 0;
+    // Phase 3: Generate & Insert (Parallel processing)
+    console.log(`[cron] Phase 3: Generating content for ${approved.length} items in parallel...`);
 
-    for (const item of approved) {
-      if (item.type === "news") {
-        const article = await generateNewsArticle(item);
-        if (article) {
-          await insertNewsArticle(article);
-          newsInserted++;
-          console.log(`[cron] Inserted news: "${article.title}"`);
+    // Process all items in parallel for maximum speed
+    const results = await Promise.all(
+      approved.map(async (item) => {
+        try {
+          if (item.type === "news") {
+            const article = await generateNewsArticle(item);
+            if (article) {
+              await insertNewsArticle(article);
+              console.log(`[cron] Inserted news: "${article.title}"`);
+              return { type: "news", success: true };
+            }
+          } else {
+            // Fetch real HN sentiment for tools
+            const hnSentiment = await getHNSentiment(item.url);
+
+            const tool = await generateToolEntry(item, hnSentiment);
+            if (tool) {
+              await insertTool({
+                slug: tool.slug,
+                name: tool.name,
+                tagline: tool.tagline,
+                url: tool.url,
+                category: tool.category,
+                date: tool.date,
+                summary: tool.summary,
+                pricing: tool.pricing,
+                aiType: tool.aiType,
+                reviews: tool.reviews,
+                sentiment: tool.sentiment,
+              });
+              console.log(`[cron] Inserted tool: "${tool.name}"`);
+              return { type: "tool", success: true };
+            }
+          }
+          return { type: item.type, success: false };
+        } catch (error) {
+          console.error(`[cron] Failed to process ${item.type}:`, error);
+          return { type: item.type, success: false };
         }
-      } else {
-        const tool = await generateToolEntry(item);
-        if (tool) {
-          await insertTool({
-            slug: tool.slug,
-            name: tool.name,
-            tagline: tool.tagline,
-            url: tool.url,
-            category: tool.category,
-            date: tool.date,
-            summary: tool.summary,
-            pricing: tool.pricing,
-            aiType: tool.aiType,
-            reviews: tool.reviews,
-            sentiment: tool.sentiment,
-          });
-          toolsInserted++;
-          console.log(`[cron] Inserted tool: "${tool.name}"`);
-        }
-      }
-    }
+      })
+    );
+
+    const newsInserted = results.filter(r => r.type === "news" && r.success).length;
+    const toolsInserted = results.filter(r => r.type === "tool" && r.success).length;
 
     const result = {
       ok: true,

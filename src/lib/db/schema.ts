@@ -23,6 +23,7 @@ export const users = pgTable("users", {
   nextAuthId: text("next_auth_id").unique(),
   name: text("name").notNull(),
   email: text("email"),
+  password: text("password"),
   avatar: text("avatar"),
   role: text("role").notNull().default("user"),
   status: text("status").notNull().default("active"),
@@ -52,6 +53,15 @@ export const votes = pgTable("votes", {
   userId: integer("user_id").references(() => users.id).notNull(),
   toolId: integer("tool_id").references(() => tools.id).notNull(),
   verdict: text("verdict").notNull(), // 'ship' or 'skip'
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const reviewVotes = pgTable("review_votes", {
+  id: serial("id").primaryKey(),
+  toolSlug: text("tool_slug").notNull().references(() => tools.slug),
+  reviewerId: text("reviewer_id").notNull(), // 'builder', 'skeptic', 'creator', 'futurist'
+  vote: text("vote").notNull(), // 'helpful' or 'not_helpful'
+  userId: integer("user_id").references(() => users.id), // Optional, null for anonymous
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

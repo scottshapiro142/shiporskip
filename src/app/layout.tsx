@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { NextAuthProvider } from "@/components/providers/next-auth";
 import { SiteNav } from "@/components/site-nav";
 import { BookmarksSlideIn } from "@/components/bookmarks";
+import { Analytics } from "@vercel/analytics/next";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -27,6 +28,7 @@ export default function RootLayout({
           <main className="mx-auto max-w-6xl px-6 pt-14 pb-20 overflow-x-hidden">
             {children}
           </main>
+          <Analytics />
         </body>
       </html>
     </NextAuthProvider>

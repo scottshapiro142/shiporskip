@@ -364,3 +364,144 @@ export async function getAllShippyAwards(): Promise<{
     panelistQuotes: row.panelistQuotes as { reviewerName: string; quote: string }[],
   }));
 }
+
+/** Get all users with their stats for admin */
+export async function getUsers() {
+  const users = await db
+    .select({
+      id: schema.users.id,
+      name: schema.users.name,
+      email: schema.users.email,
+      avatar: schema.users.avatar,
+      role: schema.users.role,
+      status: schema.users.status,
+      building: schema.users.building,
+      createdAt: schema.users.createdAt,
+      nextAuthId: schema.users.nextAuthId,
+      clerkId: schema.users.clerkId,
+    })
+    .from(schema.users)
+    .orderBy(desc(schema.users.createdAt));
+
+  // Get comment counts for each user
+  const commentCounts = await db
+    .select({
+      userId: schema.comments.userId,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(schema.comments)
+    .groupBy(schema.comments.userId);
+
+  // Get vote counts for each user
+  const voteCounts = await db
+    .select({
+      userId: schema.votes.userId,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(schema.votes)
+    .groupBy(schema.votes.userId);
+
+  // Get favorite counts for each user
+  const favoriteCounts = await db
+    .select({
+      userId: schema.userTools.userId,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(schema.userTools)
+    .where(eq(schema.userTools.relationship, "favorite"))
+    .groupBy(schema.userTools.userId);
+
+  // Get tools for each user
+  const userTools = await db
+    .select({
+      userId: schema.userTools.userId,
+      toolName: schema.tools.name,
+    })
+    .from(schema.userTools)
+    .innerJoin(schema.tools, eq(schema.userTools.toolId, schema.tools.id));
+
+  // Create a map of user stats
+  const commentMap = new Map(commentCounts.map(c => [c.userId, c.count]));
+  const voteMap = new Map(voteCounts.map(v => [v.userId, v.count]));
+  const favoriteMap = new Map(favoriteCounts.map(f => [f.userId, f.count]));
+  const toolsMap = new Map<number, string[]>();
+  userTools.forEach(ut => {
+    if (!toolsMap.has(ut.userId)) {
+      toolsMap.set(ut.userId, []);
+    }
+    toolsMap.get(ut.userId)!.push(ut.toolName);
+  });
+
+  return users.map(user => ({
+    id: user.id.toString(),
+    name: user.name,
+    email: user.email || "",
+    avatar: user.avatar || user.name,
+    role: user.role as "user" | "admin" | "moderator",
+    status: user.status as "active" | "banned" | "suspended",
+    source: (user.nextAuthId ? "Google" : "Clerk") as "Google" | "GitHub",
+    joinedAt: user.createdAt.toISOString().split('T')[0],
+    lastActive: "Unknown", // We don't track this yet
+    comments: commentMap.get(user.id) || 0,
+    votes: voteMap.get(user.id) || 0,
+    favorites: favoriteMap.get(user.id) || 0,
+    tools: toolsMap.get(user.id) || [],
+    building: user.building || "",
+  }));
+}
+
+/** Insert a review vote (helpful/not_helpful) */
+export async function insertReviewVote(vote: {
+  toolSlug: string;
+  reviewerId: string;
+  vote: "helpful" | "not_helpful";
+  userId?: number;
+}) {
+  return db.insert(schema.reviewVotes).values(vote);
+}
+
+/** Get vote counts for a specific review */
+export async function getReviewVoteCounts(
+  toolSlug: string,
+  reviewerId: string
+): Promise<{ helpful: number; not_helpful: number }> {
+  const rows = await db
+    .select({
+      vote: schema.reviewVotes.vote,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(schema.reviewVotes)
+    .where(eq(schema.reviewVotes.toolSlug, toolSlug))
+    .where(eq(schema.reviewVotes.reviewerId, reviewerId))
+    .groupBy(schema.reviewVotes.vote);
+
+  const result = { helpful: 0, not_helpful: 0 };
+  for (const row of rows) {
+    if (row.vote === "helpful") result.helpful = row.count;
+    else result.not_helpful = row.count;
+  }
+  return result;
+}
+
+/** Get vote counts for all reviews of a tool */
+export async function getAllReviewVoteCounts(
+  toolSlug: string
+): Promise<Record<string, { helpful: number; not_helpful: number }>> {
+  const rows = await db
+    .select({
+      reviewerId: schema.reviewVotes.reviewerId,
+      vote: schema.reviewVotes.vote,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(schema.reviewVotes)
+    .where(eq(schema.reviewVotes.toolSlug, toolSlug))
+    .groupBy(schema.reviewVotes.reviewerId, schema.reviewVotes.vote);
+
+  const result: Record<string, { helpful: number; not_helpful: number }> = {};
+  for (const row of rows) {
+    if (!result[row.reviewerId]) result[row.reviewerId] = { helpful: 0, not_helpful: 0 };
+    if (row.vote === "helpful") result[row.reviewerId].helpful = row.count;
+    else result[row.reviewerId].not_helpful = row.count;
+  }
+  return result;
+}
