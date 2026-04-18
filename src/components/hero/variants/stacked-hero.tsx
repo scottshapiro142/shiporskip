@@ -5,8 +5,8 @@
 import type { HeroSlide } from '@/components/hero-banner';
 import { VerdictBadge } from '../verdict-badge';
 import { HeroCTA } from '../hero-cta';
-import { trackCTAClick } from '@/lib/hero-variant';
 import { getHeroVariant } from '@/lib/hero-variant';
+import { trackHeroCTAClick } from '@/lib/analytics/hero';
 import { ToolIcon } from '@/components/tool-icon';
 
 interface StackedHeroProps {
@@ -18,7 +18,7 @@ export function StackedHero({ slide, index }: StackedHeroProps) {
   const variant = getHeroVariant();
 
   const handleCTAClick = () => {
-    trackCTAClick(variant, index, slide.type);
+    trackHeroCTAClick(variant, index, slide.slug, slide.type, "Read review");
   };
 
   if (slide.type !== 'tool') {

@@ -1,8 +1,8 @@
 'use server';
 
 import { db } from '@/lib/db';
-import { heroConfigurations, heroItems, heroVariants, tools, shippyAwards } from '@/lib/db/schema';
-import { eq, desc, and, sql } from 'drizzle-orm';
+import { heroConfigurations, heroItems, heroVariants, heroAnalytics, tools, shippyAwards } from '@/lib/db/schema';
+import { eq, desc, and, sql, gte, lte } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 export async function getHeroConfigurations(filters?: {
@@ -367,4 +367,145 @@ export async function getScheduledConfigurations() {
     .from(heroConfigurations)
     .where(eq(heroConfigurations.status, 'scheduled'))
     .orderBy(heroConfigurations.scheduledFor);
+}
+
+// Analytics functions
+export async function getHeroAnalytics(configId: string, days: number = 30) {
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+
+  const analytics = await db
+    .select()
+    .from(heroAnalytics)
+    .where(
+      and(
+        eq(heroAnalytics.configId, configId),
+        gte(heroAnalytics.timestamp, startDate)
+      )
+    )
+    .orderBy(desc(heroAnalytics.timestamp));
+
+  return analytics;
+}
+
+export async function getHeroAnalyticsByVariant(configId: string, days: number = 30) {
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+
+  const analytics = await db
+    .select()
+    .from(heroAnalytics)
+    .where(
+      and(
+        eq(heroAnalytics.configId, configId),
+        gte(heroAnalytics.timestamp, startDate)
+      )
+    )
+    .orderBy(desc(heroAnalytics.timestamp));
+
+  // Group by variant type
+  const grouped = analytics.reduce((acc, row) => {
+    if (!acc[row.variantType]) {
+      acc[row.variantType] = {
+        variantType: row.variantType,
+        views: 0,
+        clicks: 0,
+        carouselNavs: 0,
+        totalEvents: 0,
+      };
+    }
+
+    acc[row.variantType].totalEvents++;
+
+    if (row.eventType === 'view') {
+      acc[row.variantType].views++;
+    } else if (row.eventType === 'cta_click') {
+      acc[row.variantType].clicks++;
+    } else if (row.eventType === 'carousel_nav') {
+      acc[row.variantType].carouselNavs++;
+    }
+
+    return acc;
+  }, {} as Record<string, {
+    variantType: string;
+    views: number;
+    clicks: number;
+    carouselNavs: number;
+    totalEvents: number;
+  }>);
+
+  // Convert to array and calculate CTR
+  return Object.values(grouped).map((variant) => ({
+    ...variant,
+    ctr: variant.views > 0 ? (variant.clicks / variant.views) * 100 : 0,
+  }));
+}
+
+export async function getHeroAnalyticsSummary(configId: string, days: number = 30) {
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+
+  const analytics = await db
+    .select()
+    .from(heroAnalytics)
+    .where(
+      and(
+        eq(heroAnalytics.configId, configId),
+        gte(heroAnalytics.timestamp, startDate)
+      )
+    );
+
+  const summary = {
+    totalViews: 0,
+    totalClicks: 0,
+    totalCarouselNavs: 0,
+    uniqueSessions: new Set<string>(),
+    topVariant: null as string | null,
+  };
+
+  const variantStats: Record<string, { views: number; clicks: number }> = {};
+
+  for (const event of analytics) {
+    if (event.sessionId) {
+      summary.uniqueSessions.add(event.sessionId);
+    }
+
+    if (event.eventType === 'view') {
+      summary.totalViews++;
+    } else if (event.eventType === 'cta_click') {
+      summary.totalClicks++;
+    } else if (event.eventType === 'carousel_nav') {
+      summary.totalCarouselNavs++;
+    }
+
+    // Track variant performance
+    if (!variantStats[event.variantType]) {
+      variantStats[event.variantType] = { views: 0, clicks: 0 };
+    }
+
+    if (event.eventType === 'view') {
+      variantStats[event.variantType].views++;
+    } else if (event.eventType === 'cta_click') {
+      variantStats[event.variantType].clicks++;
+    }
+  }
+
+  // Find top performing variant by CTR
+  let topCtr = 0;
+  for (const [variant, stats] of Object.entries(variantStats)) {
+    const ctr = stats.views > 0 ? (stats.clicks / stats.views) * 100 : 0;
+    if (ctr > topCtr && stats.views >= 10) { // Minimum 10 views to be considered
+      topCtr = ctr;
+      summary.topVariant = variant;
+    }
+  }
+
+  return {
+    totalViews: summary.totalViews,
+    totalClicks: summary.totalClicks,
+    totalCarouselNavs: summary.totalCarouselNavs,
+    uniqueSessions: summary.uniqueSessions.size,
+    ctr: summary.totalViews > 0 ? (summary.totalClicks / summary.totalViews) * 100 : 0,
+    topVariant: summary.topVariant,
+  };
 }

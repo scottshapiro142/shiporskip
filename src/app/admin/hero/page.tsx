@@ -12,6 +12,7 @@ import { ToolsPool } from './components/tools-pool';
 import { AwardsPool } from './components/awards-pool';
 import { VariantsTab } from './components/variants-tab';
 import { ScheduleTab } from './components/schedule-tab';
+import { AnalyticsTab } from './components/analytics-tab';
 import { getHeroConfigurations, createHeroConfiguration, getHeroConfiguration } from './actions';
 
 interface HeroItem {
@@ -204,6 +205,7 @@ export default function HeroAdminPage() {
               Variants
             </TabsTrigger>
             <TabsTrigger value="schedule">Schedule</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview">
@@ -281,6 +283,10 @@ export default function HeroAdminPage() {
 
           <TabsContent value="schedule">
             <ScheduleTab />
+          </TabsContent>
+
+          <TabsContent value="analytics">
+            <AnalyticsTab />
           </TabsContent>
         </Tabs>
       )}

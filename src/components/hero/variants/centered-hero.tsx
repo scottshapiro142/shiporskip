@@ -3,7 +3,8 @@
 import { HeroSlide } from "../hero-carousel";
 import { VerdictBadge } from "../verdict-badge";
 import { HeroCTA } from "../hero-cta";
-import { trackCTAClick, getHeroVariant } from "@/lib/hero-variant";
+import { getHeroVariant } from "@/lib/hero-variant";
+import { trackHeroCTAClick } from "@/lib/analytics/hero";
 
 interface CenteredHeroProps {
   slide: HeroSlide & {
@@ -25,7 +26,7 @@ export function CenteredHero({ slide, index }: CenteredHeroProps) {
   const skipCount = (slide.totalReviews ?? 0) - shipCount;
 
   const handleCTAClick = () => {
-    trackCTAClick(getHeroVariant(), index, slide.type);
+    trackHeroCTAClick(getHeroVariant(), index, slide.slug, slide.type, "Read review");
   };
 
   return (

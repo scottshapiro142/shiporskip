@@ -9,6 +9,7 @@ import { CenteredHero } from './variants/centered-hero';
 import { StackedHero } from './variants/stacked-hero';
 import { EditorialHero } from './variants/editorial-hero';
 import { getHeroVariant, trackVariantAssignment } from '@/lib/hero-variant';
+import { trackHeroView, trackHeroCarouselNav } from '@/lib/analytics/hero';
 import type { HeroSlide } from '@/components/hero-banner';
 
 interface HeroVariantsProps {
@@ -18,11 +19,17 @@ interface HeroVariantsProps {
 export function HeroVariants({ slides }: HeroVariantsProps) {
   const variant = getHeroVariant();
 
-  // Track variant assignment on mount
+  // Track variant assignment and view on mount
   useEffect(() => {
     const hasAward = slides.some(s => s.type === 'award');
     trackVariantAssignment(variant, slides.length, hasAward);
+    trackHeroView(variant, slides.length, hasAward);
   }, [variant, slides.length, slides]);
+
+  // Handle carousel navigation tracking
+  const handleCarouselNav = (fromIndex: number, toIndex: number) => {
+    trackHeroCarouselNav(variant, fromIndex, toIndex);
+  };
 
   const renderSlide = (slide: HeroSlide, index: number) => {
     // Only tool slides for now (awards handled differently)
@@ -52,7 +59,7 @@ export function HeroVariants({ slides }: HeroVariantsProps) {
   };
 
   return (
-    <HeroCarousel slides={slides}>
+    <HeroCarousel slides={slides} onNavigate={handleCarouselNav}>
       {renderSlide}
     </HeroCarousel>
   );

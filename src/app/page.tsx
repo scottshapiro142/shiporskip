@@ -1,65 +1,34 @@
 import { Badge } from "@/components/ui/badge";
-import { getLatestTools, getNewsArticles, getFeaturedShippyAward, getToolIcon } from "@/lib/db/queries";
+import { getLiveHeroSlides, getNewsArticles, getLatestTools, getPublishedHeroVariant } from "@/lib/db/queries";
 import { Flame, ArrowRight, Rocket, XCircle } from "lucide-react";
 import Link from "next/link";
-// import { HeroBanner } from "@/components/hero-banner"; // Preserved for rollback
 import { HeroVariants } from "@/components/hero/hero-variants";
+import { VariantProvider } from "@/components/hero/variant-provider";
 import { ToolIcon } from "@/components/tool-icon";
 
 // Force dynamic rendering to fetch fresh data on each request
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [tools, newsArticles, featuredAward] = await Promise.all([
-    getLatestTools(),
+  const [heroSlides, newsArticles, tools, configuredVariant] = await Promise.all([
+    getLiveHeroSlides(),
     getNewsArticles(),
-    getFeaturedShippyAward(),
+    getLatestTools(),
+    getPublishedHeroVariant(),
   ]);
 
-  // Prepare hero data from the 5 most recent tools
-  const heroTools = tools.slice(0, 5).map((t) => {
-    const shipCount = t.reviews.filter((r) => r.verdict === "ship").length;
-    const topReview = t.reviews[0];
-    return {
-      type: "tool" as const,
-      slug: t.slug,
-      name: t.name,
-      tagline: t.tagline,
-      summary: t.summary,
-      url: t.url,
-      category: t.category,
-      pricing: t.pricing,
-      verdict: shipCount > t.reviews.length / 2 ? ("ship" as const) : ("skip" as const),
-      shipCount,
-      totalReviews: t.reviews.length,
-      iconUrl: getToolIcon(t.url, 128),
-      topQuote: topReview?.take ?? null,
-      topReviewer: topReview?.reviewer.name ?? null,
-    };
-  });
+  // Filter out tools that are already in the hero
+  const heroToolSlugs = new Set(
+    heroSlides
+      .filter((slide) => slide.type === "tool")
+      .map((slide) => (slide as Extract<typeof slide, { type: "tool" }>).slug)
+  );
 
-  // Add featured award as first slide if it exists
-  const heroSlides = featuredAward
-    ? [
-        {
-          type: "award" as const,
-          slug: featuredAward.slug,
-          name: featuredAward.name,
-          tagline: featuredAward.tagline,
-          url: featuredAward.url,
-          weekStart: featuredAward.weekStart,
-          year: featuredAward.year,
-          displayTitle: featuredAward.displayTitle,
-          panelistQuotes: featuredAward.panelistQuotes,
-        },
-        ...heroTools,
-      ]
-    : heroTools;
-
-  const latestTools = tools.filter((t) => !heroTools.some((h) => h.slug === t.slug && h.type === "tool"));
+  const latestTools = tools.filter((t) => !heroToolSlugs.has(t.slug));
 
   return (
     <div className="space-y-6">
+      <VariantProvider configuredVariant={configuredVariant} />
       <HeroVariants slides={heroSlides} />
 
       <hr className="border-border" />

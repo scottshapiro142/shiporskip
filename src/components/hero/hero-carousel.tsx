@@ -14,6 +14,7 @@ interface HeroCarouselProps<T extends HeroSlide> {
   children: (slide: T, index: number) => React.ReactNode;
   autoAdvance?: boolean;
   autoAdvanceInterval?: number;
+  onNavigate?: (fromIndex: number, toIndex: number) => void;
 }
 
 export function HeroCarousel<T extends HeroSlide>({
@@ -21,13 +22,37 @@ export function HeroCarousel<T extends HeroSlide>({
   children,
   autoAdvance = true,
   autoAdvanceInterval = 5000,
+  onNavigate,
 }: HeroCarouselProps<T>) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  const goTo = useCallback((index: number) => setActiveIndex(index), []);
-  const next = useCallback(() => setActiveIndex((i) => (i + 1) % slides.length), [slides.length]);
-  const prev = useCallback(() => setActiveIndex((i) => (i - 1 + slides.length) % slides.length), [slides.length]);
+  const goTo = useCallback((index: number) => {
+    if (index !== activeIndex && onNavigate) {
+      onNavigate(activeIndex, index);
+    }
+    setActiveIndex(index);
+  }, [activeIndex, onNavigate]);
+
+  const next = useCallback(() => {
+    setActiveIndex((i) => {
+      const newIndex = (i + 1) % slides.length;
+      if (onNavigate) {
+        onNavigate(i, newIndex);
+      }
+      return newIndex;
+    });
+  }, [slides.length, onNavigate]);
+
+  const prev = useCallback(() => {
+    setActiveIndex((i) => {
+      const newIndex = (i - 1 + slides.length) % slides.length;
+      if (onNavigate) {
+        onNavigate(i, newIndex);
+      }
+      return newIndex;
+    });
+  }, [slides.length, onNavigate]);
 
   // Keyboard navigation
   useEffect(() => {

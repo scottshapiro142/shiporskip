@@ -4,7 +4,8 @@ import { HeroSlide } from "../hero-carousel";
 import { ReviewQuote } from "../review-quote";
 import { VerdictBadge } from "../verdict-badge";
 import { HeroCTA } from "../hero-cta";
-import { trackCTAClick, getHeroVariant } from "@/lib/hero-variant";
+import { getHeroVariant } from "@/lib/hero-variant";
+import { trackHeroCTAClick } from "@/lib/analytics/hero";
 import { ToolIcon } from "@/components/tool-icon";
 
 interface EditorialHeroProps {
@@ -31,7 +32,7 @@ export function EditorialHero({ slide, index }: EditorialHeroProps) {
   const skipCount = (slide.totalReviews ?? 0) - shipCount;
 
   const handleCTAClick = () => {
-    trackCTAClick(getHeroVariant(), index, slide.type);
+    trackHeroCTAClick(getHeroVariant(), index, slide.slug, slide.type, "Read review");
   };
 
   return (

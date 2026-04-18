@@ -10,6 +10,7 @@ export const HERO_VARIANTS = [
 export type HeroVariant = typeof HERO_VARIANTS[number];
 
 const VARIANT_STORAGE_KEY = 'hero-variant';
+const CONFIG_VARIANT_KEY = 'hero-config-variant';
 
 /**
  * Get the hero variant for this session.
@@ -21,6 +22,17 @@ export function getHeroVariant(): HeroVariant {
     return HERO_VARIANTS[0]; // Default for SSR
   }
 
+  // First check if there's a config-assigned variant
+  try {
+    const configVariant = localStorage.getItem(CONFIG_VARIANT_KEY);
+    if (configVariant && HERO_VARIANTS.includes(configVariant as HeroVariant)) {
+      return configVariant as HeroVariant;
+    }
+  } catch (error) {
+    console.warn('Failed to read config variant from localStorage:', error);
+  }
+
+  // Fall back to stored variant
   try {
     const stored = localStorage.getItem(VARIANT_STORAGE_KEY);
     if (stored && HERO_VARIANTS.includes(stored as HeroVariant)) {
@@ -40,6 +52,20 @@ export function getHeroVariant(): HeroVariant {
   }
 
   return assigned;
+}
+
+/**
+ * Set the hero variant from database configuration.
+ * This overrides the random assignment and persists across visits.
+ */
+export function setConfiguredVariant(variant: HeroVariant): void {
+  if (typeof window === 'undefined') return;
+
+  try {
+    localStorage.setItem(CONFIG_VARIANT_KEY, variant);
+  } catch (error) {
+    console.warn('Failed to save config variant to localStorage:', error);
+  }
 }
 
 /**

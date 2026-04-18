@@ -1,5 +1,5 @@
 import { db, schema } from "./index";
-import { desc, eq, sql, count, gte } from "drizzle-orm";
+import { desc, eq, sql, count, gte, and } from "drizzle-orm";
 import type { Tool, Review, Reviewer, NewsArticle, SentimentSource } from "../data";
 
 // Reviewers are static — they're the panel personas
@@ -592,4 +592,212 @@ export async function getAnalyticsData() {
     topCategories: topCategories || [],
     mostHelpfulReviewers: mostHelpfulReviewers || [],
   };
+}
+
+/** Get live hero slides from published configuration or fallback to latest tools */
+export async function getLiveHeroSlides() {
+  // Try to get published configuration
+  const publishedConfigs = await db
+    .select({
+      id: schema.heroConfigurations.id,
+      status: schema.heroConfigurations.status,
+    })
+    .from(schema.heroConfigurations)
+    .where(eq(schema.heroConfigurations.status, 'published'))
+    .orderBy(desc(schema.heroConfigurations.publishedAt))
+    .limit(1);
+
+  if (publishedConfigs.length > 0) {
+    const configId = publishedConfigs[0].id;
+
+    // Get hero items for this configuration
+    const items = await db
+      .select({
+        itemType: schema.heroItems.itemType,
+        itemSlug: schema.heroItems.itemSlug,
+        position: schema.heroItems.position,
+      })
+      .from(schema.heroItems)
+      .where(eq(schema.heroItems.configId, configId))
+      .orderBy(schema.heroItems.position);
+
+    if (items.length > 0) {
+      // Build slides from configuration
+      const slides = [];
+
+      for (const item of items) {
+        if (item.itemType === 'tool') {
+          const tool = await getToolBySlug(item.itemSlug);
+          if (tool) {
+            const shipCount = tool.reviews.filter((r) => r.verdict === "ship").length;
+            const topReview = tool.reviews[0];
+            slides.push({
+              type: "tool" as const,
+              slug: tool.slug,
+              name: tool.name,
+              tagline: tool.tagline,
+              summary: tool.summary,
+              url: tool.url,
+              category: tool.category,
+              pricing: tool.pricing,
+              verdict: shipCount > tool.reviews.length / 2 ? ("ship" as const) : ("skip" as const),
+              shipCount,
+              totalReviews: tool.reviews.length,
+              iconUrl: getToolIcon(tool.url, 128),
+              topQuote: topReview?.take ?? null,
+              topReviewer: topReview?.reviewer.name ?? null,
+            });
+          }
+        } else if (item.itemType === 'award') {
+          const award = await getShippyAwardForTool(item.itemSlug);
+          if (award) {
+            const tool = await getToolBySlug(item.itemSlug);
+            if (tool) {
+              slides.push({
+                type: "award" as const,
+                slug: tool.slug,
+                name: tool.name,
+                tagline: tool.tagline,
+                url: tool.url,
+                weekStart: award.weekStart,
+                year: award.year,
+                displayTitle: award.displayTitle,
+                panelistQuotes: award.panelistQuotes,
+              });
+            }
+          }
+        }
+      }
+
+      if (slides.length > 0) {
+        return slides;
+      }
+    }
+  }
+
+  // Fallback: Get featured award + latest 5 tools
+  const [featuredAward, latestTools] = await Promise.all([
+    getFeaturedShippyAward(),
+    getLatestTools(),
+  ]);
+
+  const heroTools = latestTools.slice(0, 5).map((t) => {
+    const shipCount = t.reviews.filter((r) => r.verdict === "ship").length;
+    const topReview = t.reviews[0];
+    return {
+      type: "tool" as const,
+      slug: t.slug,
+      name: t.name,
+      tagline: t.tagline,
+      summary: t.summary,
+      url: t.url,
+      category: t.category,
+      pricing: t.pricing,
+      verdict: shipCount > t.reviews.length / 2 ? ("ship" as const) : ("skip" as const),
+      shipCount,
+      totalReviews: t.reviews.length,
+      iconUrl: getToolIcon(t.url, 128),
+      topQuote: topReview?.take ?? null,
+      topReviewer: topReview?.reviewer.name ?? null,
+    };
+  });
+
+  // Add featured award as first slide if it exists
+  return featuredAward
+    ? [
+        {
+          type: "award" as const,
+          slug: featuredAward.slug,
+          name: featuredAward.name,
+          tagline: featuredAward.tagline,
+          url: featuredAward.url,
+          weekStart: featuredAward.weekStart,
+          year: featuredAward.year,
+          displayTitle: featuredAward.displayTitle,
+          panelistQuotes: featuredAward.panelistQuotes,
+        },
+        ...heroTools,
+      ]
+    : heroTools;
+}
+
+/** Get tools by their slugs */
+export async function getToolsBySlugs(slugs: string[]): Promise<Tool[]> {
+  if (slugs.length === 0) return [];
+
+  const tools = await Promise.all(slugs.map(slug => getToolBySlug(slug)));
+  return tools.filter((t): t is Tool => t !== null);
+}
+
+/** Get awards by their tool slugs */
+export async function getAwardsBySlugs(slugs: string[]): Promise<{
+  slug: string;
+  name: string;
+  tagline: string;
+  category: string;
+  url: string;
+  weekStart: string;
+  year: number;
+  displayTitle: string | null;
+  panelistQuotes: { reviewerName: string; quote: string }[];
+}[]> {
+  if (slugs.length === 0) return [];
+
+  const results = [];
+
+  for (const slug of slugs) {
+    const tool = await getToolBySlug(slug);
+    const award = await getShippyAwardForTool(slug);
+    if (tool && award) {
+      results.push({
+        slug: tool.slug,
+        name: tool.name,
+        tagline: tool.tagline,
+        category: tool.category,
+        url: tool.url,
+        weekStart: award.weekStart,
+        year: award.year,
+        displayTitle: award.displayTitle,
+        panelistQuotes: award.panelistQuotes,
+      });
+    }
+  }
+
+  return results;
+}
+
+/** Get the currently published hero variant configuration */
+export async function getPublishedHeroVariant(): Promise<string | null> {
+  const publishedConfigs = await db
+    .select({
+      id: schema.heroConfigurations.id,
+    })
+    .from(schema.heroConfigurations)
+    .where(eq(schema.heroConfigurations.status, 'published'))
+    .orderBy(desc(schema.heroConfigurations.publishedAt))
+    .limit(1);
+
+  if (publishedConfigs.length === 0) {
+    return null;
+  }
+
+  const configId = publishedConfigs[0].id;
+
+  // Get variants for this configuration
+  const variants = await db
+    .select({
+      variantType: schema.heroVariants.variantType,
+      trafficPercentage: schema.heroVariants.trafficPercentage,
+    })
+    .from(schema.heroVariants)
+    .where(eq(schema.heroVariants.configId, configId));
+
+  if (variants.length === 0) {
+    return null;
+  }
+
+  // For now, return the variant with highest traffic percentage
+  // In the future, this could implement proper A/B testing distribution
+  const sortedVariants = variants.sort((a, b) => b.trafficPercentage - a.trafficPercentage);
+  return sortedVariants[0].variantType;
 }
