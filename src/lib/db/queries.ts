@@ -507,3 +507,89 @@ export async function getAllReviewVoteCounts(
   }
   return result;
 }
+
+/** Get analytics data for admin dashboard */
+export async function getAnalyticsData() {
+  // Get tool engagement stats
+  const toolStatsResult = await db.execute(sql`
+    SELECT
+      COUNT(*)::int as total_tools,
+      '0'::int as tools_last_30_days,
+      '0'::int as tools_last_7_days
+    FROM tools
+  `);
+
+  // Get user engagement stats
+  const userStatsResult = await db.execute(sql`
+    SELECT
+      COUNT(*)::int as total_users,
+      '0'::int as users_last_30_days,
+      '0'::int as users_last_7_days
+    FROM users
+  `);
+
+  // Get voting stats
+  const voteStatsResult = await db.execute(sql`
+    SELECT
+      COUNT(*)::int as total_votes,
+      COUNT(CASE WHEN vote = 'helpful' THEN 1 END)::int as helpful_votes,
+      COUNT(CASE WHEN vote = 'not_helpful' THEN 1 END)::int as not_helpful_votes,
+      '0'::int as votes_last_7_days
+    FROM review_votes
+  `);
+
+  // Convert single results to objects
+  const toolStats = Array.isArray(toolStatsResult) ? toolStatsResult[0] : toolStatsResult;
+  const userStats = Array.isArray(userStatsResult) ? userStatsResult[0] : userStatsResult;
+  const voteStats = Array.isArray(voteStatsResult) ? voteStatsResult[0] : voteStatsResult;
+
+  // Get most voted tools
+  const mostVotedToolsResult = await db.execute(sql`
+    SELECT
+      t.slug,
+      t.name,
+      COUNT(rv.id)::int as vote_count
+    FROM tools t
+    INNER JOIN review_votes rv ON t.slug = rv.tool_slug
+    GROUP BY t.slug, t.name
+    ORDER BY vote_count DESC
+    LIMIT 10
+  `);
+
+  // Get top categories
+  const topCategoriesResult = await db.execute(sql`
+    SELECT
+      category,
+      COUNT(*)::int as tool_count,
+      '0'::int as recent_count
+    FROM tools
+    GROUP BY category
+    ORDER BY tool_count DESC
+  `);
+
+  // Get most helpful reviewers
+  const mostHelpfulReviewersResult = await db.execute(sql`
+    SELECT
+      reviewer_id,
+      COUNT(*)::int as total_reviews,
+      AVG(CASE WHEN vote = 'helpful' THEN 1.0 ELSE 0.0 END)::numeric(10,2) as helpful_ratio
+    FROM review_votes
+    GROUP BY reviewer_id
+    ORDER BY helpful_ratio DESC, total_reviews DESC
+    LIMIT 10
+  `);
+
+  // Convert query results to arrays
+  const mostVotedTools = Array.isArray(mostVotedToolsResult) ? mostVotedToolsResult : [mostVotedToolsResult];
+  const topCategories = Array.isArray(topCategoriesResult) ? topCategoriesResult : [topCategoriesResult];
+  const mostHelpfulReviewers = Array.isArray(mostHelpfulReviewersResult) ? mostHelpfulReviewersResult : [mostHelpfulReviewersResult];
+
+  return {
+    tools: toolStats,
+    users: userStats,
+    votes: voteStats,
+    mostVotedTools: mostVotedTools || [],
+    topCategories: topCategories || [],
+    mostHelpfulReviewers: mostHelpfulReviewers || [],
+  };
+}
