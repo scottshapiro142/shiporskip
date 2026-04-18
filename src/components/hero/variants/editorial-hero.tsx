@@ -13,8 +13,8 @@ interface EditorialHeroProps {
     category?: string;
     shipCount?: number;
     totalReviews?: number;
-    topQuote?: string;
-    topReviewer?: string;
+    topQuote?: string | null;
+    topReviewer?: string | null;
   };
   index: number;
 }
@@ -51,7 +51,7 @@ export function EditorialHero({ slide, index }: EditorialHeroProps) {
         {slide.topQuote && (
           <ReviewQuote
             quote={slide.topQuote}
-            reviewer={slide.topReviewer}
+            reviewer={slide.topReviewer ?? undefined}
             maxLines={3}
           />
         )}
