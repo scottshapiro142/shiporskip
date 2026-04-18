@@ -35,6 +35,12 @@ export async function getLatestTools(): Promise<Tool[]> {
   return all.slice(0, 25);
 }
 
+/** Get latest 12 tools for new homepage */
+export async function getLatestToolsForNewHome(): Promise<Tool[]> {
+  const all = await getTools();
+  return all.slice(0, 12);
+}
+
 /** Get all tools ordered by date */
 export async function getTools(): Promise<Tool[]> {
   const rows = await db
