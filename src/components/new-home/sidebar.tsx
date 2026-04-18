@@ -50,15 +50,15 @@ export function Sidebar({ className }: SidebarProps) {
 
   return (
     <aside className={cn(
-      "fixed left-0 top-0 h-screen w-[260px] bg-white border-r border-[#f1f5f9] flex flex-col",
+      "fixed left-0 top-0 h-screen w-[260px] bg-white border-r border-nh-border flex flex-col",
       "hidden lg:flex",
       className
     )}>
       {/* Logo */}
-      <div className="p-6 border-b border-[#f1f5f9]">
+      <div className="p-6 border-b border-nh-border">
         <Link href="/" className="flex items-center gap-2">
-          <span className="text-xl font-bold text-[#1a1a1a]">
-            Ship<span className="text-[#64748b]">/</span>Skip
+          <span className="text-xl font-bold text-nh-heading">
+            Ship<span className="text-nh-body">/</span>Skip
           </span>
         </Link>
       </div>
@@ -66,7 +66,7 @@ export function Sidebar({ className }: SidebarProps) {
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-4 py-6 space-y-2">
         <div className="mb-6">
-          <p className="text-xs font-semibold text-[#64748b] uppercase tracking-wider mb-3 px-3">
+          <p className="text-xs font-semibold text-nh-body uppercase tracking-wider mb-3 px-3">
             Navigation
           </p>
           <div className="space-y-1">
@@ -80,8 +80,8 @@ export function Sidebar({ className }: SidebarProps) {
                   className={cn(
                     "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                     active
-                      ? "bg-[#ff6b6b] text-white"
-                      : "text-[#64748b] hover:bg-[rgba(255,107,107,0.1)] hover:text-[#ff6b6b]"
+                      ? "bg-coral text-white"
+                      : "text-nh-body hover:bg-coral-light hover:text-coral"
                   )}
                 >
                   <Icon className="size-4 shrink-0" />
@@ -93,7 +93,7 @@ export function Sidebar({ className }: SidebarProps) {
         </div>
 
         <div>
-          <p className="text-xs font-semibold text-[#64748b] uppercase tracking-wider mb-3 px-3">
+          <p className="text-xs font-semibold text-nh-body uppercase tracking-wider mb-3 px-3">
             Categories
           </p>
           <div className="space-y-1">
@@ -103,7 +103,7 @@ export function Sidebar({ className }: SidebarProps) {
                 <Link
                   key={cat.href}
                   href={cat.href}
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-[#64748b] hover:bg-[rgba(255,107,107,0.1)] hover:text-[#ff6b6b] transition-colors"
+                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-nh-body hover:bg-coral-light hover:text-coral transition-colors"
                 >
                   <Icon className="size-4 shrink-0" />
                   <span>{cat.label}</span>

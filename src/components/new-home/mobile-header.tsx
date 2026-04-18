@@ -48,7 +48,7 @@ export function MobileHeader({ className }: MobileHeaderProps) {
     <>
       {/* Sticky Header */}
       <header className={cn(
-        "fixed top-0 left-0 right-0 z-50 bg-white border-b border-[#f1f5f9]",
+        "fixed top-0 left-0 right-0 z-50 bg-white border-b border-nh-border",
         "lg:hidden",
         className
       )}>
@@ -56,7 +56,7 @@ export function MobileHeader({ className }: MobileHeaderProps) {
           {/* Hamburger Button */}
           <button
             onClick={() => setMenuOpen(true)}
-            className="p-2 text-[#64748b] hover:text-[#ff6b6b] transition-colors"
+            className="p-2 text-nh-body hover:text-coral transition-colors"
             aria-label="Open menu"
           >
             <Menu className="size-5" />
@@ -64,8 +64,8 @@ export function MobileHeader({ className }: MobileHeaderProps) {
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
-            <span className="text-lg font-bold text-[#1a1a1a]">
-              Ship<span className="text-[#64748b]">/</span>Skip
+            <span className="text-lg font-bold text-nh-heading">
+              Ship<span className="text-nh-body">/</span>Skip
             </span>
           </Link>
 
@@ -86,13 +86,13 @@ export function MobileHeader({ className }: MobileHeaderProps) {
           {/* Slide-out Drawer */}
           <div className="fixed inset-y-0 left-0 w-[280px] bg-white shadow-xl z-50 lg:hidden overflow-y-auto">
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-[#f1f5f9]">
-              <span className="text-lg font-bold text-[#1a1a1a]">
-                Ship<span className="text-[#64748b]">/</span>Skip
+            <div className="flex items-center justify-between p-4 border-b border-nh-border">
+              <span className="text-lg font-bold text-nh-heading">
+                Ship<span className="text-nh-body">/</span>Skip
               </span>
               <button
                 onClick={() => setMenuOpen(false)}
-                className="p-2 text-[#64748b] hover:text-[#ff6b6b] transition-colors"
+                className="p-2 text-nh-body hover:text-coral transition-colors"
                 aria-label="Close menu"
               >
                 <X className="size-5" />
@@ -102,7 +102,7 @@ export function MobileHeader({ className }: MobileHeaderProps) {
             {/* Navigation */}
             <nav className="p-4 space-y-2">
               <div className="mb-6">
-                <p className="text-xs font-semibold text-[#64748b] uppercase tracking-wider mb-3 px-3">
+                <p className="text-xs font-semibold text-nh-body uppercase tracking-wider mb-3 px-3">
                   Navigation
                 </p>
                 <div className="space-y-1">
@@ -113,7 +113,7 @@ export function MobileHeader({ className }: MobileHeaderProps) {
                         key={link.href}
                         href={link.href}
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-[#64748b] hover:bg-[rgba(255,107,107,0.1)] hover:text-[#ff6b6b] transition-colors"
+                        className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-nh-body hover:bg-coral-light hover:text-coral transition-colors"
                       >
                         <Icon className="size-4 shrink-0" />
                         <span>{link.label}</span>
@@ -124,7 +124,7 @@ export function MobileHeader({ className }: MobileHeaderProps) {
               </div>
 
               <div>
-                <p className="text-xs font-semibold text-[#64748b] uppercase tracking-wider mb-3 px-3">
+                <p className="text-xs font-semibold text-nh-body uppercase tracking-wider mb-3 px-3">
                   Categories
                 </p>
                 <div className="space-y-1">
@@ -135,7 +135,7 @@ export function MobileHeader({ className }: MobileHeaderProps) {
                         key={cat.href}
                         href={cat.href}
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-[#64748b] hover:bg-[rgba(255,107,107,0.1)] hover:text-[#ff6b6b] transition-colors"
+                        className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-nh-body hover:bg-coral-light hover:text-coral transition-colors"
                       >
                         <Icon className="size-4 shrink-0" />
                         <span>{cat.label}</span>
