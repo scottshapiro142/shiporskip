@@ -11,7 +11,6 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, Globe, Rocket, XCircle, Calendar, Tag, DollarSign, BarChart3, Trophy, ThumbsUp, ThumbsDown } from "lucide-react";
 import type { Metadata } from "next";
-import "client-only"; // Track sentiment section views on client
 
 export async function generateMetadata({
   params,
@@ -46,20 +45,6 @@ export default async function ToolPage({
   const consensus = shipCount > skipCount ? "ship" : "skip";
   const related = await getRelatedTools(tool.category, tool.slug);
   const voteCounts = await getAllReviewVoteCounts(slug);
-
-  // Track sentiment section views (client-side)
-  const SentimentTracker = () => {
-    if (tool.sentiment && tool.sentiment.length > 0) {
-      import("@vercel/analytics/react").then(({ track }) => {
-        track("sentiment_viewed", {
-          toolSlug: slug,
-          platforms: tool.sentiment!.map(s => s.platform),
-          platformCount: tool.sentiment!.length,
-        });
-      });
-    }
-    return null;
-  };
 
   return (
     <div className="flex gap-10 pt-10 overflow-hidden">
@@ -150,7 +135,6 @@ export default async function ToolPage({
         {/* Community Sentiment */}
         {tool.sentiment && tool.sentiment.length > 0 && (
           <section className="mb-8">
-            <SentimentTracker />
             <h2 className="text-sm font-mono text-foreground uppercase tracking-widest mb-4">
               Community Sentiment
             </h2>

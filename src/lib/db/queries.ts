@@ -465,43 +465,45 @@ export async function getReviewVoteCounts(
   toolSlug: string,
   reviewerId: string
 ): Promise<{ helpful: number; not_helpful: number }> {
-  const rows = await db
-    .select({
-      vote: schema.reviewVotes.vote,
-      count: sql<number>`count(*)::int`,
-    })
-    .from(schema.reviewVotes)
-    .where(eq(schema.reviewVotes.toolSlug, toolSlug))
-    .where(eq(schema.reviewVotes.reviewerId, reviewerId))
-    .groupBy(schema.reviewVotes.vote);
+  const result = await db.execute(sql`
+    SELECT
+      count(*) FILTER (WHERE vote = 'helpful')::int as helpful,
+      count(*) FILTER (WHERE vote = 'not_helpful')::int as not_helpful
+    FROM review_votes
+    WHERE tool_slug = ${toolSlug} AND reviewer_id = ${reviewerId}
+  `);
 
-  const result = { helpful: 0, not_helpful: 0 };
-  for (const row of rows) {
-    if (row.vote === "helpful") result.helpful = row.count;
-    else result.not_helpful = row.count;
-  }
-  return result;
+  // @ts-ignore - Neon returns array with different structure
+  const rows = Array.isArray(result) ? result : [result];
+  const row = rows[0] || { helpful: 0, not_helpful: 0 };
+  return {
+    helpful: row.helpful || 0,
+    not_helpful: row.not_helpful || 0,
+  };
 }
 
 /** Get vote counts for all reviews of a tool */
 export async function getAllReviewVoteCounts(
   toolSlug: string
 ): Promise<Record<string, { helpful: number; not_helpful: number }>> {
-  const rows = await db
-    .select({
-      reviewerId: schema.reviewVotes.reviewerId,
-      vote: schema.reviewVotes.vote,
-      count: sql<number>`count(*)::int`,
-    })
-    .from(schema.reviewVotes)
-    .where(eq(schema.reviewVotes.toolSlug, toolSlug))
-    .groupBy(schema.reviewVotes.reviewerId, schema.reviewVotes.vote);
+  const rows = await db.execute(sql`
+    SELECT
+      reviewer_id,
+      vote,
+      count(*)::int as count
+    FROM review_votes
+    WHERE tool_slug = ${toolSlug}
+    GROUP BY reviewer_id, vote
+  `);
+
+  // @ts-ignore - Neon returns array with different structure
+  const rowArray = Array.isArray(rows) ? rows : [rows];
 
   const result: Record<string, { helpful: number; not_helpful: number }> = {};
-  for (const row of rows) {
-    if (!result[row.reviewerId]) result[row.reviewerId] = { helpful: 0, not_helpful: 0 };
-    if (row.vote === "helpful") result[row.reviewerId].helpful = row.count;
-    else result[row.reviewerId].not_helpful = row.count;
+  for (const row of rowArray) {
+    if (!result[row.reviewer_id]) result[row.reviewer_id] = { helpful: 0, not_helpful: 0 };
+    if (row.vote === "helpful") result[row.reviewer_id].helpful = row.count;
+    else result[row.reviewer_id].not_helpful = row.count;
   }
   return result;
 }
