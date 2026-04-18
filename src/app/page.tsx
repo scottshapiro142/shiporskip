@@ -2,7 +2,8 @@ import { Badge } from "@/components/ui/badge";
 import { getLatestTools, getNewsArticles, getFeaturedShippyAward, getToolIcon } from "@/lib/db/queries";
 import { Flame, ArrowRight, Rocket, XCircle } from "lucide-react";
 import Link from "next/link";
-import { HeroBanner } from "@/components/hero-banner";
+// import { HeroBanner } from "@/components/hero-banner"; // Preserved for rollback
+import { HeroVariants } from "@/components/hero/hero-variants";
 import { ToolIcon } from "@/components/tool-icon";
 
 // Force dynamic rendering to fetch fresh data on each request
@@ -59,7 +60,7 @@ export default async function Home() {
 
   return (
     <div className="space-y-6">
-      <HeroBanner slides={heroSlides} />
+      <HeroVariants slides={heroSlides} />
 
       <hr className="border-border" />
 
