@@ -1,8 +1,8 @@
 'use server';
 
 import { db } from '@/lib/db';
-import { heroConfigurations, heroItems, heroVariants } from '@/lib/db/schema';
-import { eq, desc, and } from 'drizzle-orm';
+import { heroConfigurations, heroItems, heroVariants, tools, shippyAwards } from '@/lib/db/schema';
+import { eq, desc, and, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 export async function getHeroConfigurations(filters?: {
@@ -133,4 +133,135 @@ export async function getLiveHeroConfig() {
   }
 
   return config;
+}
+
+export async function addHeroItem(
+  configId: string,
+  item: {
+    type: 'tool' | 'award';
+    slug: string;
+    pool: 'tools' | 'awards';
+  }
+) {
+  // Get current config to check pool limits
+  const config = await getHeroConfiguration(configId);
+
+  // Check pool limits
+  const poolItems = config.items.filter((i) => i.pool === item.pool);
+  const maxItems = item.pool === 'tools' ? 5 : 1;
+
+  if (poolItems.length >= maxItems) {
+    throw new Error(
+      `${item.pool} pool is full (${maxItems}/${maxItems}). Remove an item first.`
+    );
+  }
+
+  // Check for duplicates
+  const duplicate = config.items.find(
+    (i) => i.itemType === item.type && i.itemSlug === item.slug
+  );
+
+  if (duplicate) {
+    throw new Error('This item is already in the pool.');
+  }
+
+  // Get next position
+  const nextPosition = poolItems.length;
+
+  // Add item
+  const [heroItem] = await db
+    .insert(heroItems)
+    .values({
+      configId,
+      itemType: item.type,
+      itemSlug: item.slug,
+      pool: item.pool,
+      position: nextPosition,
+    })
+    .returning();
+
+  revalidatePath('/admin/hero');
+  return heroItem;
+}
+
+export async function removeHeroItem(configId: string, itemId: string) {
+  await db.delete(heroItems).where(eq(heroItems.id, itemId));
+
+  // Reorder remaining items
+  const config = await getHeroConfiguration(configId);
+  const poolItems = config.items.filter((i) => i.configId === configId);
+
+  for (let i = 0; i < poolItems.length; i++) {
+    await db
+      .update(heroItems)
+      .set({ position: i })
+      .where(eq(heroItems.id, poolItems[i].id));
+  }
+
+  revalidatePath('/admin/hero');
+}
+
+export async function reorderHeroItems(
+  configId: string,
+  items: Array<{ id: string; position: number }>
+) {
+  for (const item of items) {
+    await db
+      .update(heroItems)
+      .set({ position: item.position })
+      .where(eq(heroItems.id, item.id));
+  }
+
+  revalidatePath('/admin/hero');
+}
+
+export async function searchTools(query: string) {
+  if (!query || query.length < 2) {
+    return [];
+  }
+
+  const results = await db
+    .select({
+      id: tools.id,
+      slug: tools.slug,
+      name: tools.name,
+      tagline: tools.tagline,
+      category: tools.category,
+      url: tools.url,
+    })
+    .from(tools)
+    .where(
+      sql`${tools.name} ILIKE ${'%' + query + '%'} OR ${
+        tools.tagline
+      } ILIKE ${'%' + query + '%'}`
+    )
+    .limit(20);
+
+  return results;
+}
+
+export async function searchAwards(query: string) {
+  if (!query || query.length < 2) {
+    return [];
+  }
+
+  const results = await db
+    .select({
+      id: shippyAwards.id,
+      slug: tools.slug,
+      name: tools.name,
+      tagline: tools.tagline,
+      weekStart: shippyAwards.weekStart,
+      year: shippyAwards.year,
+    })
+    .from(shippyAwards)
+    .innerJoin(tools, eq(shippyAwards.toolId, tools.id))
+    .where(
+      sql`${tools.name} ILIKE ${'%' + query + '%'} OR ${
+        tools.tagline
+      } ILIKE ${'%' + query + '%'}`
+    )
+    .limit(20);
+
+  return results;
 }
