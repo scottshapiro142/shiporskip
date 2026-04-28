@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { signIn as authSignIn } from "@/lib/auth";
+import { AuthError } from "next-auth";
 
 const signInSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -24,25 +25,20 @@ export async function signIn(formData: FormData) {
   const { email, password } = validation.data;
 
   try {
-    const result = await authSignIn("credentials", {
+    // Server-side signIn throws on failure, redirects on success
+    await authSignIn("credentials", {
       email,
       password,
-      redirect: false,
+      redirectTo: "/",
     });
-
-    if (result?.error) {
-      redirect(`/sign-in?error=${encodeURIComponent("Invalid email or password")}`);
-    }
-
-    if (result?.ok) {
-      redirect("/");
-    }
-
-    redirect(`/sign-in?error=${encodeURIComponent("Authentication failed")}`);
   } catch (error: any) {
-    // Don't catch redirect errors
+    // next-auth v5 throws NEXT_REDIRECT on successful redirect — rethrow it
     if (error?.digest?.startsWith("NEXT_REDIRECT")) {
       throw error;
+    }
+    // AuthError means invalid credentials
+    if (error instanceof AuthError) {
+      redirect(`/sign-in?error=${encodeURIComponent("Invalid email or password")}`);
     }
     console.error("Sign in error:", error);
     redirect(`/sign-in?error=${encodeURIComponent("Something went wrong. Please try again.")}`);

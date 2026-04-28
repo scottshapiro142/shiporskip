@@ -1,16 +1,59 @@
-import { Badge } from "@/components/ui/badge";
-
-import { getToolBySlug, getRelatedTools, getToolIcon, getReviewerAvatar, getShippyAwardForTool, getAllReviewVoteCounts } from "@/lib/db/queries";
-import { ToolIcon } from "@/components/tool-icon";
+import { getToolBySlug, getRelatedTools, getReviewerAvatar, getShippyAwardForTool, getAllReviewVoteCounts, getLatestTools, getAllShippyAwards } from "@/lib/db/queries";
 import { CommunitySection } from "@/components/community-section";
-import { ShippyAwardSection } from "@/components/shippy-award-section";
 import { ToolBookmarkButton } from "./bookmark-button";
 import { ReviewVoteButtons } from "@/components/review-vote-buttons";
-import { RelatedToolTracker } from "@/components/related-tool-tracker";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Globe, Rocket, XCircle, Calendar, Tag, DollarSign, BarChart3, Trophy, ThumbsUp, ThumbsDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+
+/** Stable color for a tool name */
+function toolColor(name: string) {
+  const colors = [
+    "#6c5ce7", "#e17055", "#00b894", "#0984e3",
+    "#d63031", "#a29bfe", "#fd79a8", "#00cec9",
+    "#e84393", "#6ab04c", "#f9ca24", "#7158e2",
+  ];
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
+  return colors[Math.abs(hash) % colors.length];
+}
+
+function ToolInitial({ name, size = 64 }: { name: string; size?: number }) {
+  const letter = (name || "?").charAt(0).toUpperCase();
+  const bg = toolColor(name);
+  return (
+    <span
+      className="rounded-2xl text-white font-bold flex items-center justify-center shrink-0"
+      style={{ backgroundColor: bg, width: size, height: size, fontSize: size * 0.44 }}
+    >
+      {letter}
+    </span>
+  );
+}
+
+function SmallToolInitial({ name }: { name: string }) {
+  const letter = (name || "?").charAt(0).toUpperCase();
+  const bg = toolColor(name);
+  return (
+    <span
+      className="size-7 rounded-lg text-white font-bold flex items-center justify-center shrink-0"
+      style={{ backgroundColor: bg, fontSize: 11 }}
+    >
+      {letter}
+    </span>
+  );
+}
+
+const REVIEWER_COLORS: Record<string, string> = {
+  builder: "#7c5cff",
+  skeptic: "#f59e0b",
+  futurist: "#10b981",
+  creator: "#fdcb6e",
+  founder: "#0984e3",
+  pm: "#d63031",
+  designer: "#a29bfe",
+};
 
 export async function generateMetadata({
   params,
@@ -36,320 +79,230 @@ export default async function ToolPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const tool = await getToolBySlug(slug);
-  const award = await getShippyAwardForTool(slug);
+  const [tool, award, voteCounts, allTools, allAwards] = await Promise.all([
+    getToolBySlug(slug),
+    getShippyAwardForTool(slug),
+    getAllReviewVoteCounts(slug),
+    getLatestTools(),
+    getAllShippyAwards(),
+  ]);
   if (!tool) notFound();
 
   const shipCount = tool.reviews.filter((r) => r.verdict === "ship").length;
-  const skipCount = tool.reviews.filter((r) => r.verdict === "skip").length;
-  const consensus = shipCount > skipCount ? "ship" : "skip";
+  const skipCount = tool.reviews.length - shipCount;
+  const verdict = shipCount > skipCount ? "Ship" : "Skip";
   const related = await getRelatedTools(tool.category, tool.slug);
-  const voteCounts = await getAllReviewVoteCounts(slug);
+
+  // Sidebar data
+  const recentVerdicts = allTools.slice(0, 5).map((t) => {
+    const ships = t.reviews.filter((r) => r.verdict === "ship").length;
+    return { slug: t.slug, name: t.name, verdict: ships > t.reviews.length / 2 ? "Ship" : "Skip" };
+  });
+  const hallOfFame = allAwards.slice(0, 4);
 
   return (
-    <div className="flex gap-10 pt-10 overflow-hidden">
-      {/* ── Main content ── */}
-      <div className="flex-1 min-w-0">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-6"
-        >
-          <ArrowLeft className="size-3.5" />
-          Back to reviews
-        </Link>
+    <div className="flex gap-5 items-start">
+      {/* ═══ MAIN COLUMN ═══ */}
+      <div className="flex-1 min-w-0 space-y-4">
 
-        {/* Header: icon + name + tagline + bookmark */}
-        <div className="flex items-start gap-4 mb-8">
-          <ToolIcon
-            url={tool.url}
-            name={tool.name}
-            size={128}
-            className="size-12 rounded-xl bg-muted shrink-0 mt-1"
-          />
-          <div className="flex-1 min-w-0">
-            <h1 className="text-xl font-bold tracking-tight">{tool.name}</h1>
-            <p className="text-sm text-muted-foreground mt-0.5">{tool.tagline}</p>
+        {/* ── Hero card ── */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-7">
+          {/* Breadcrumb */}
+          <div className="flex items-center gap-2 text-[12.5px] text-gray-500 mb-4">
+            <Link href="/" className="hover:text-[#6366f1] transition-colors">Reviews</Link>
+            <span>/</span>
+            <Link href={`/tools?category=${encodeURIComponent(tool.category)}`} className="hover:text-[#6366f1] transition-colors">{tool.category.toUpperCase()}</Link>
+            <span>/</span>
+            <span className="text-gray-900">{tool.name}</span>
           </div>
-          <ToolBookmarkButton slug={tool.slug} name={tool.name} url={tool.url} category={tool.category} />
+
+          <div className="flex items-start gap-5">
+            <ToolInitial name={tool.name} />
+            <div className="flex-1 min-w-0">
+              <div className="flex gap-2 items-center mb-2 flex-wrap">
+                {award && (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5558e3] bg-[#efecff] rounded-full px-2.5 py-1 uppercase tracking-wider">
+                    &#127942; SHIPPY AWARD WINNER
+                  </span>
+                )}
+                <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                  {tool.category}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-4xl font-bold text-gray-900 tracking-tight">{tool.name}</h1>
+                <ToolBookmarkButton slug={tool.slug} name={tool.name} url={tool.url} category={tool.category} />
+              </div>
+              <p className="text-base text-gray-600 mt-1.5 leading-relaxed">{tool.tagline}</p>
+              <div className="flex gap-6 mt-4 text-[13px] text-gray-500">
+                <span><b className="text-gray-900 font-semibold">Price</b> — {tool.pricing}</span>
+                <span><b className="text-gray-900 font-semibold">Reviewed</b> — {tool.date}</span>
+              </div>
+            </div>
+            <div className="flex flex-col gap-2.5 shrink-0 items-end">
+              <span className={`text-sm font-semibold px-4 py-1.5 rounded-full ${
+                verdict === "Ship" ? "text-[#5558e3] bg-[#eeeefe]" : "text-gray-500 bg-gray-100"
+              }`}>
+                Verdict — {verdict}
+              </span>
+              <div className="flex gap-2">
+                <span className="text-xs font-semibold text-[#5558e3] bg-[#eeeefe] rounded-full px-3 py-1">
+                  ▲ {shipCount} Ships
+                </span>
+                <span className="text-xs font-semibold text-gray-500 bg-gray-100 rounded-full px-3 py-1">
+                  — {skipCount} Skips
+                </span>
+              </div>
+              <a
+                href={tool.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#6366f1] hover:bg-[#5558e3] text-white px-5 py-2.5 text-sm font-semibold transition-colors"
+              >
+                Visit {(tool.url ?? "").replace("https://", "").split("/")[0]} <ArrowRight className="size-3.5" />
+              </a>
+            </div>
+          </div>
         </div>
 
+        {/* ── Panel's Take (summary) ── */}
+        <div className="rounded-xl border border-gray-200 bg-white p-5">
+          <p className="text-[11px] font-semibold text-gray-900 uppercase tracking-wider mb-2.5">The Panel&apos;s Take</p>
+          <p className="text-base text-gray-600 leading-relaxed" style={{ textWrap: "pretty" }}>{tool.summary}</p>
+        </div>
 
-        {/* Description */}
-        <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-          {tool.summary}
-        </p>
+        {/* ── The reviews ── */}
+        <p className="text-[17px] font-semibold text-gray-900 mt-2">The reviews</p>
 
-
-        {/* Panel Reviews */}
-        <section className="mb-8">
-          <h2 className="text-sm font-mono text-foreground uppercase tracking-widest mb-4">
-            Panel Reviews
-          </h2>
-          <div className="grid md:grid-cols-4 gap-3">
-            {tool.reviews.map((review) => {
-              const votes = voteCounts[review.reviewer.id] || { helpful: 0, not_helpful: 0 };
-              return (
-                <div
-                  key={review.reviewer.id}
-                  className="rounded-lg border border-border bg-card p-4 flex flex-col"
-                >
-                  <div className="flex items-center gap-2.5 mb-3">
-                    <img
-                      src={getReviewerAvatar(review.reviewer.avatar, 72)}
-                      alt={review.reviewer.name}
-                      className="size-8 rounded-full bg-muted"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-xs text-card-foreground">
-                        {review.reviewer.name}
-                      </p>
-                      <p className="text-[10px] text-muted-foreground">
-                        {review.reviewer.role}
-                      </p>
-                    </div>
-                    {review.verdict === "ship" ? (
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-ship bg-ship-bg border border-ship/20 px-2 py-0.5 rounded">
-                        Ship
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-skip bg-skip-bg border border-skip/20 px-2 py-0.5 rounded">
-                        Skip
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed flex-1 mb-3">
-                    &ldquo;{review.take}&rdquo;
-                  </p>
-                  <ReviewVoteButtons
-                    toolSlug={tool.slug}
-                    reviewerId={review.reviewer.id}
-                    helpful={votes.helpful}
-                    notHelpful={votes.not_helpful}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Community Sentiment */}
-        {tool.sentiment && tool.sentiment.length > 0 && (
-          <section className="mb-8">
-            <h2 className="text-sm font-mono text-foreground uppercase tracking-widest mb-4">
-              Community Sentiment
-            </h2>
-            <div className="text-xs text-muted-foreground italic mb-4">
-              *AI-estimated based on web search. Not scraped from social platforms.
-            </div>
-
-            {(() => {
-              const total = tool.sentiment!.reduce((a, s) => a + s.sampleSize, 0);
-              const avgPos = Math.round(
-                tool.sentiment!.reduce((a, s) => a + s.positive * s.sampleSize, 0) / total,
-              );
-              const avgNeg = Math.round(
-                tool.sentiment!.reduce((a, s) => a + s.negative * s.sampleSize, 0) / total,
-              );
-              const avgNeutral = 100 - avgPos - avgNeg;
-              return (
-                <div className="rounded-lg border border-border bg-card p-4 mb-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium">Overall</span>
-                    <span className="text-xs text-muted-foreground font-mono">
-                      {total.toLocaleString()} mentions
+        {tool.reviews.map((review) => {
+          const votes = voteCounts[review.reviewer.id] || { helpful: 0, not_helpful: 0 };
+          const dotColor = REVIEWER_COLORS[review.reviewer.id] || "#6b6b78";
+          return (
+            <div key={review.reviewer.id} className="rounded-xl border border-gray-200 bg-white p-5">
+              {/* Header: avatar, name, verdict */}
+              <div className="flex items-center gap-3.5 mb-3.5">
+                <img
+                  src={getReviewerAvatar(review.reviewer.avatar || review.reviewer.id, 48)}
+                  alt={review.reviewer.name}
+                  className="size-9 rounded-full bg-gray-100"
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="size-1.5 rounded-full" style={{ backgroundColor: dotColor }} />
+                    <span className="text-[11px] font-semibold text-gray-900 uppercase tracking-wider">
+                      {review.reviewer.name.replace("The ", "")}
                     </span>
                   </div>
-                  <div className="flex h-2.5 rounded-full overflow-hidden bg-muted relative">
-                    <div className="bg-ship transition-all" style={{ width: `${avgPos}%` }} />
-                    <div className="bg-muted-foreground/30 transition-all" style={{ width: `${avgNeutral}%` }} />
-                    <div className="bg-skip transition-all" style={{ width: `${avgNeg}%` }} />
-                  </div>
-                  <div className="relative mt-2 text-xs text-muted-foreground h-4">
-                    <span className="absolute left-0 text-ship">{avgPos}% positive</span>
-                    <span className="absolute" style={{ left: `${avgPos}%`, transform: 'translateX(-50%)' }}>{avgNeutral}% neutral</span>
-                    <span className="absolute right-0 text-skip">{avgNeg}% negative</span>
-                  </div>
                 </div>
-              );
-            })()}
+                <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${
+                  review.verdict === "ship" ? "text-[#5558e3] bg-[#eeeefe]" : "text-gray-500 bg-gray-100"
+                }`}>
+                  {review.verdict === "ship" ? "Ship" : "Skip"}
+                </span>
+              </div>
 
-            <div className="flex gap-3 flex-wrap">
-              {tool.sentiment!.map((s) => (
-                <div key={s.platform} className="rounded-lg border border-border bg-card p-4 flex-1 min-w-0">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium">{s.platform}</span>
-                    <span className="text-[10px] text-muted-foreground font-mono">{s.sampleSize} mentions</span>
-                  </div>
-                  <div className="flex h-1.5 rounded-full overflow-hidden bg-muted relative mb-2">
-                    <div className="bg-ship" style={{ width: `${s.positive}%` }} />
-                    <div className="bg-muted-foreground/30" style={{ width: `${s.neutral}%` }} />
-                    <div className="bg-skip" style={{ width: `${s.negative}%` }} />
-                  </div>
-                  <div className="relative mb-2 text-[10px] text-muted-foreground h-3">
-                    <span className="absolute left-0 text-ship">{s.positive}%</span>
-                    <span className="absolute" style={{ left: `${s.positive}%`, transform: 'translateX(-50%)' }}>{s.neutral}%</span>
-                    <span className="absolute right-0 text-skip">{s.negative}%</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground italic leading-relaxed">
-                    &ldquo;{s.topMention}&rdquo;
-                  </p>
-                </div>
-              ))}
+              {/* Take */}
+              <p className="text-sm text-gray-600 leading-relaxed mb-3" style={{ textWrap: "pretty" }}>
+                &ldquo;{review.take}&rdquo;
+              </p>
+
+              <ReviewVoteButtons
+                toolSlug={tool.slug}
+                reviewerId={review.reviewer.id}
+                helpful={votes.helpful}
+                notHelpful={votes.not_helpful}
+              />
             </div>
-          </section>
-        )}
+          );
+        })}
 
-
+        {/* ── Community ── */}
         <CommunitySection slug={slug} />
       </div>
 
-      {/* ── Right sidebar ── */}
-      <aside className="hidden lg:block w-56 shrink-0">
-        <div className="sticky top-20 space-y-5">
-          {/* Verdict card */}
-          <div className={`rounded-lg border p-4 text-center ${
-            consensus === "ship"
-              ? "border-ship/20 bg-ship-bg"
-              : "border-skip/20 bg-skip-bg"
-          }`}>
-            <p className="text-xs text-muted-foreground font-mono uppercase tracking-widest mb-1">
-              Panel Verdict
-            </p>
-            <div className="flex items-center justify-center gap-2">
-              {consensus === "ship" ? (
-                <Rocket className="size-5 text-ship" />
-              ) : (
-                <XCircle className="size-5 text-skip" />
-              )}
-              <span className={`text-2xl font-black uppercase ${
-                consensus === "ship" ? "text-ship" : "text-skip"
-              }`}>
-                {consensus}
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground font-mono mt-1">
-              {shipCount} ship &middot; {skipCount} skip
-            </p>
-          </div>
-
-          {/* Shippy Award (sidebar compact) — only if tool has an actual award */}
-          {award && (
-            <div className="rounded-lg border border-amber-500/30 bg-card p-3 space-y-3">
-              <div className="flex items-center gap-1.5">
-                <Trophy className="size-3.5 text-amber-500" />
-                <h3 className="text-xs font-mono text-amber-500 uppercase tracking-widest">
-                  Shippy Award
-                </h3>
-              </div>
-              <img
-                src={`/api/og/award/${slug}`}
-                alt={`Shippy Award ${award.weekStart}`}
-                className="w-full rounded-md border border-border"
-              />
-              <p className="text-[10px] text-muted-foreground text-center">
-                Week of {award.weekStart}
-              </p>
-              {award.panelistQuotes && award.panelistQuotes.length > 0 && (
-                <div className="pt-2 border-t border-border space-y-1">
-                  {award.panelistQuotes.slice(0, 2).map((quote, idx) => (
-                    <p key={idx} className="text-[10px] text-muted-foreground italic line-clamp-2">
-                      &ldquo;{quote.quote}&rdquo;
-                    </p>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Tool Info */}
-          <div className="rounded-lg border border-border bg-card p-4 space-y-3">
-            <h3 className="text-xs font-mono text-foreground uppercase tracking-widest">
-              Tool Info
-            </h3>
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-2.5 text-sm">
-                <Globe className="size-3.5 text-muted-foreground shrink-0" />
-                <a
-                  href={tool.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-foreground transition-colors truncate"
-                >
-                  {(tool.url ?? "").replace("https://", "")}
-                </a>
-              </div>
-              <div className="flex items-center gap-2.5 text-sm">
-                <Tag className="size-3.5 text-muted-foreground shrink-0" />
-                <Link href={`/tools?category=${encodeURIComponent(tool.category)}`} className="text-muted-foreground hover:text-foreground transition-colors">
-                  {tool.category}
-                </Link>
-              </div>
-              <div className="flex items-center gap-2.5 text-sm">
-                <DollarSign className="size-3.5 text-muted-foreground shrink-0" />
-                <span className="text-muted-foreground">{tool.pricing}</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-sm">
-                <Calendar className="size-3.5 text-muted-foreground shrink-0" />
-                <span className="text-muted-foreground">Reviewed {tool.date}</span>
-              </div>
-              <div className="flex items-center gap-2.5 text-sm">
-                <BarChart3 className="size-3.5 text-muted-foreground shrink-0" />
-                <span className="text-muted-foreground">{tool.reviews.length} panel reviews</span>
-              </div>
-            </div>
-          </div>
+      {/* ═══ RIGHT SIDEBAR ═══ */}
+      <aside className="hidden lg:block w-[250px] shrink-0">
+        <div className="sticky top-20 space-y-4">
 
           {/* Similar Products */}
           {related.length > 0 && (
-            <div className="rounded-lg border border-border bg-card p-4 space-y-3">
-              <h3 className="text-xs font-mono text-foreground uppercase tracking-widest">
-                Similar Products
-              </h3>
+            <div className="rounded-xl border border-gray-200 bg-white p-4">
+              <h3 className="text-[13px] font-bold text-gray-900 mb-3">Similar Products</h3>
               <div className="space-y-2.5">
                 {related.slice(0, 5).map((t) => {
                   const sc = t.reviews.filter((r) => r.verdict === "ship").length;
-                  const relConsensus = sc > t.reviews.length / 2 ? "ship" : "skip";
+                  const rv = sc > t.reviews.length / 2 ? "Ship" : "Skip";
                   return (
-                    <div key={t.slug} className="relative">
-                      <RelatedToolTracker toolSlug={slug} relatedSlug={t.slug} />
-                      <Link
-                        href={`/tool/${t.slug}`}
-                        className="group flex items-start gap-2.5 hover:bg-muted/50 -mx-2 px-2 py-1.5 rounded-md transition-colors"
-                      >
-                        <ToolIcon
-                          url={t.url}
-                          name={t.name}
-                          size={32}
-                          className="size-8 rounded-lg bg-muted shrink-0 mt-0.5"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-card-foreground group-hover:text-foreground transition-colors">
-                            {t.name}
-                          </p>
-                          <p className="text-xs text-muted-foreground line-clamp-1">
-                            {t.tagline}
-                          </p>
-                        </div>
-                        {relConsensus === "ship" ? (
-                          <span className="text-[9px] font-bold uppercase text-ship mt-1 shrink-0">Ship</span>
-                        ) : (
-                          <span className="text-[9px] font-bold uppercase text-skip mt-1 shrink-0">Skip</span>
-                        )}
-                      </Link>
-                    </div>
+                    <Link key={t.slug} href={`/tool/${t.slug}`} className="flex items-center gap-2.5 group">
+                      <SmallToolInitial name={t.name} />
+                      <span className="flex-1 text-sm text-gray-900 font-medium group-hover:text-[#6366f1] transition-colors truncate">
+                        {t.name}
+                      </span>
+                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded ${
+                        rv === "Ship" ? "text-[#5558e3] bg-[#eeeefe]" : "text-gray-500 bg-gray-100"
+                      }`}>
+                        {rv}
+                      </span>
+                    </Link>
                   );
                 })}
               </div>
-              {related.length > 5 && (
-                <Link
-                  href={`/tools?category=${encodeURIComponent(tool.category)}`}
-                  className="block text-xs text-muted-foreground hover:text-foreground transition-colors pt-1"
-                >
-                  View all {related.length} →
-                </Link>
-              )}
             </div>
           )}
+
+          {/* Recent Verdicts */}
+          <div className="rounded-xl border border-gray-200 bg-white p-4">
+            <h3 className="text-[13px] font-bold text-gray-900 mb-3">Recent Verdicts</h3>
+            <div className="space-y-2.5">
+              {recentVerdicts.map((v, i) => (
+                <Link
+                  key={v.slug}
+                  href={`/tool/${v.slug}`}
+                  className="flex items-center gap-2.5 group"
+                  style={{ paddingBottom: i < recentVerdicts.length - 1 ? 8 : 0, borderBottom: i < recentVerdicts.length - 1 ? "1px solid #eeedf2" : "none" }}
+                >
+                  <SmallToolInitial name={v.name} />
+                  <span className="flex-1 text-sm text-gray-900 font-medium group-hover:text-[#6366f1] transition-colors truncate">
+                    {v.name}
+                  </span>
+                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded ${
+                    v.verdict === "Ship" ? "text-[#5558e3] bg-[#eeeefe]" : "text-gray-500 bg-gray-100"
+                  }`}>
+                    {v.verdict}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Shippy Hall of Fame */}
+          <div className="rounded-xl border border-gray-200 bg-white p-4">
+            <h3 className="text-[13px] font-bold text-gray-900 mb-2">&#127942; Shippy Hall of Fame</h3>
+            <div className="space-y-1.5">
+              {hallOfFame.map((a, i) => (
+                <Link key={a.slug} href={`/tool/${a.slug}`} className="flex items-center justify-between py-1.5 group">
+                  <span className="text-[13px] text-gray-500">{i === 0 ? "This week" : a.weekStart}</span>
+                  <span className={`text-[13px] text-gray-900 group-hover:text-[#6366f1] transition-colors ${i === 0 ? "font-semibold" : "font-medium"}`}>
+                    {a.name}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Submit CTA */}
+          <div className="rounded-xl border border-gray-200 bg-white p-5 text-center">
+            <p className="text-sm font-semibold text-gray-900 mb-1.5">Know a tool worth reviewing?</p>
+            <p className="text-xs text-gray-500 mb-3.5 leading-relaxed">
+              Submit it and our panel will put it through the gauntlet.
+            </p>
+            <Link
+              href="/submit"
+              className="block w-full rounded-full bg-[#6366f1] hover:bg-[#5558e3] text-white text-sm font-semibold py-3 transition-colors"
+            >
+              Submit a Tool
+            </Link>
+          </div>
         </div>
       </aside>
     </div>

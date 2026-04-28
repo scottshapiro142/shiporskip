@@ -48,6 +48,7 @@ export async function GET(request: Request) {
           userName: schema.users.name,
           userAvatar: schema.users.avatar,
           verdict: schema.votes.verdict,
+          parentId: schema.comments.parentId,
         })
         .from(schema.comments)
         .innerJoin(schema.users, eq(schema.comments.userId, schema.users.id))
@@ -69,6 +70,7 @@ export async function GET(request: Request) {
           createdAt: schema.comments.createdAt,
           userName: schema.users.name,
           userAvatar: schema.users.avatar,
+          parentId: schema.comments.parentId,
         })
         .from(schema.comments)
         .innerJoin(schema.users, eq(schema.comments.userId, schema.users.id))
@@ -85,6 +87,7 @@ export async function GET(request: Request) {
         text: r.text,
         time: formatTimeAgo(r.createdAt),
         verdict: ("verdict" in r ? r.verdict : null) as string | null,
+        parentId: ("parentId" in r ? (r.parentId ? String(r.parentId) : null) : null) as string | null,
       })),
     });
   } catch (error) {
@@ -99,7 +102,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { slug, type, text } = await request.json();
+    const { slug, type, text, parentId } = await request.json();
     if (!slug || !type || !text?.trim()) {
       return NextResponse.json({ error: "slug, type, and text are required" }, { status: 400 });
     }
@@ -119,12 +122,14 @@ export async function POST(request: Request) {
       await db.insert(schema.comments).values({
         userId: dbUser.id,
         toolId: tools[0].id,
+        parentId: parentId ? Number(parentId) : null,
         text: text.trim(),
       });
     } else {
       await db.insert(schema.comments).values({
         userId: dbUser.id,
         articleSlug: slug,
+        parentId: parentId ? Number(parentId) : null,
         text: text.trim(),
       });
     }

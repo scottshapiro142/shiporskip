@@ -11,30 +11,65 @@ const reviewerBios = [
   {
     ...reviewers[0],
     angle: "Can I ship with this?",
-    bio: "10 years shipping production software. Former startup CTO turned indie hacker. Evaluates every tool through one lens: can I build something real with this, or is it just a demo? Cares about DX, docs, and whether the thing actually works at 2am when you're debugging.",
-    expertise: ["Developer Tools", "APIs", "Infrastructure", "DevOps"],
-    catchphrase: "Show me the docs.",
+    bio: "Practicing engineer who ships code, reads repos, and has opinions about developer experience. Gets excited about clean API design, composable primitives, and docs that assume intelligence but not prior knowledge. Tired of tools that require 6 environment variables before hello-world and README files that are marketing copy with a code block at the bottom.",
+    expertise: ["API Design", "Developer Experience", "Documentation", "Performance"],
+    catchphrase: "Name the primitive.",
+    excited: ["Clean APIs where the right thing is the easy thing", "Composable primitives over wholesale platforms", "Performance from thinking, not hardware"],
+    tiredOf: ["Landing pages that don't say what the thing does", "\"AI-powered\" as a feature, not an implementation detail", "Frameworks that wrap three API calls and call themselves a platform"],
   },
   {
     ...reviewers[1],
     angle: "Does this actually work?",
-    bio: "Ex-product analyst who's seen too many hype cycles. Spent 5 years reviewing enterprise software before AI ate the world. Tests every claim, reads the fine print, and checks if the demo matches reality. The reviewer your marketing team fears.",
-    expertise: ["Product Analysis", "Benchmarks", "Pricing", "Fine Print"],
-    catchphrase: "But does it actually work?",
+    bio: "Not a contrarian — ships a 5 when something genuinely works. Tired of wrappers around a single API call with a Tailwind UI, agent frameworks that demo beautifully and collapse on real workflows, and \"enterprise-ready\" claims from tools shipped 3 weeks ago. Names competitors by name. Predicts what kills a tool in 12 months.",
+    expertise: ["Competitor Analysis", "Stress Testing", "Pricing", "Market Survival"],
+    catchphrase: "What kills this in 12 months?",
+    excited: ["Tools that work as advertised on the first try", "Honest pricing with no surprise gotchas", "Real benchmarks with methodology"],
+    tiredOf: ["MCP servers that solve problems nobody has", "Benchmarks designed by the tool's author", "\"Enterprise-ready\" from tools shipped 3 weeks ago"],
   },
   {
     ...reviewers[2],
-    angle: "Will this save me time?",
-    bio: "Full-time content creator and designer running a one-person studio. Evaluates tools based on how they fit into creative workflows — video, audio, design, writing. If it saves an hour of editing, it ships. If it adds complexity, it skips.",
-    expertise: ["Content Creation", "Design", "Audio & Video", "Workflows"],
-    catchphrase: "Time saved is money earned.",
+    angle: "Would I ship what this produces?",
+    bio: "Works in content, design, and craft. Cares about what things feel like to use, what they produce, and whether the output has taste. Evaluates the editing surface — how a user refines output — not just the first generation. If the output has the AI fingerprint (em dashes, \"delve,\" uncanny symmetry), it's a skip.",
+    expertise: ["Output Quality", "Creative Workflows", "Editing & Iteration", "Taste"],
+    catchphrase: "Describe the artifact.",
+    excited: ["Output you'd actually ship, not fix", "Defaults that are tasteful without being restrictive", "Tools that enable self-expression, not just production"],
+    tiredOf: ["Output that looks like every other AI tool's output", "Templates presented as personalization", "Generated content with the AI fingerprint"],
   },
   {
     ...reviewers[3],
-    angle: "Where does this fit?",
-    bio: "AI researcher and strategist who thinks in 5-year timelines. Looks at every tool as a signal of where the industry is heading. Cares less about today's features and more about what this means for the ecosystem. Connects dots others miss.",
-    expertise: ["AI Strategy", "Market Trends", "Platform Plays", "Research"],
-    catchphrase: "Zoom out.",
+    angle: "What future is this betting on?",
+    bio: "Thinks in systems, trajectories, and second-order effects. Asks what the world looks like if this tool wins. States every thesis as a falsifiable claim, not a vibe. Names the specific trend line a tool is riding and whether it's early, on-time, or late. Never writes \"paradigm shift.\"",
+    expertise: ["Systems Thinking", "Trend Analysis", "Second-Order Effects", "Market Shifts"],
+    catchphrase: "Name the thesis.",
+    excited: ["Tools that expand what's possible, not just what's faster", "Infrastructure for a world we're not living in yet", "Shifts in who holds power in a market"],
+    tiredOf: ["\"The future of X\" claims about incremental tools", "Agentic/autonomous/AI-native as adjectives without substance", "Vision statements swappable between unrelated products"],
+  },
+  {
+    ...reviewers[4],
+    angle: "Can this survive as a business?",
+    bio: "Has built and sold companies. Thinks in unit economics, positioning, and whether a business can survive contact with the market. Names the buyer and what budget the check comes from. Stress-tests what happens when the underlying model gets 10x cheaper or a platform player ships 80% of this for free.",
+    expertise: ["Unit Economics", "Pricing Architecture", "Competitive Moats", "Distribution"],
+    catchphrase: "Who writes the check?",
+    excited: ["Pricing aligned with value delivered", "Products where the AI is the margin, not the cost", "Natural expansion revenue built into the product"],
+    tiredOf: ["\"We'll figure out monetization later\"", "TAM slides that count everyone with an internet connection", "Wrapper businesses with no defensibility"],
+  },
+  {
+    ...reviewers[5],
+    angle: "Does this solve one job completely?",
+    bio: "Thinks in user problems, jobs-to-be-done, and whether a product is complete enough to replace the current solution. Tests onboarding in the first 2 minutes — does the user reach value or a configuration screen? If the product requires keeping the old tool around, it's a skip.",
+    expertise: ["Jobs-to-be-Done", "Onboarding", "Feature Completeness", "Product Opinion"],
+    catchphrase: "Can I switch today?",
+    excited: ["Products that nail one job before expanding", "Onboarding that delivers value in under 2 minutes", "Opinionated products over endlessly \"flexible\" ones"],
+    tiredOf: ["Feature checklists masquerading as strategy", "\"Works with everything\" tools that work well with nothing", "Roadmap slides presented as shipped features"],
+  },
+  {
+    ...reviewers[6],
+    angle: "Is this designed or just styled?",
+    bio: "Has a trained eye for visual systems, interaction patterns, and information hierarchy. Checks whether the product handles empty states, errors, and edge cases with the same care as the happy path. A product can be visually plain and well-designed, or visually striking and poorly designed. Knows the difference.",
+    expertise: ["Visual Systems", "Interaction Design", "Accessibility", "Edge Cases"],
+    catchphrase: "Show me the empty state.",
+    excited: ["Consistent type scale, color system, and spacing grid", "Interactions that feel inevitable", "Accessibility as a constraint, not an afterthought"],
+    tiredOf: ["Products that look like every shadcn/ui starter template", "\"Clean design\" that's actually empty design", "All design budget on the landing page, none in the product"],
   },
 ];
 
@@ -75,7 +110,7 @@ export default function ReviewProcessPage() {
   const [expandedReviewer, setExpandedReviewer] = useState<string | null>(null);
 
   return (
-    <div className="max-w-3xl mx-auto space-y-16">
+    <div className="max-w-5xl mx-auto space-y-16">
       {/* Hero */}
       <section className="pt-8">
         <p className="text-sm font-mono text-muted-foreground uppercase tracking-widest mb-3">
@@ -86,7 +121,7 @@ export default function ReviewProcessPage() {
           <span className="text-muted-foreground">Ship or Skip.</span>
         </h1>
         <p className="mt-4 text-lg text-muted-foreground leading-relaxed max-w-xl">
-          No sponsorships. No affiliate links. No scores out of 10. Just four
+          No sponsorships. No affiliate links. No scores out of 10. Seven
           perspectives and a binary verdict — Ship or Skip.
         </p>
       </section>
@@ -96,7 +131,7 @@ export default function ReviewProcessPage() {
         <h2 className="text-sm font-mono text-muted-foreground uppercase tracking-widest mb-6">
           Meet the Panel
         </h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="flex gap-3">
           {reviewerBios.map((reviewer) => {
             const isActive = expandedReviewer === reviewer.id;
             return (
@@ -105,23 +140,25 @@ export default function ReviewProcessPage() {
                 onClick={() =>
                   setExpandedReviewer(isActive ? null : reviewer.id)
                 }
-                className={`rounded-lg border bg-card p-4 text-center transition-all cursor-pointer ${
+                className={`rounded-xl p-4 text-center transition-all cursor-pointer flex-1 min-w-0 ${
                   isActive
-                    ? "border-foreground/20 ring-1 ring-foreground/10"
-                    : "border-border hover:border-border/80 hover:bg-card/80"
+                    ? "border-2 border-[#6366f1] bg-[#eeeefe]/30 shadow-md"
+                    : "border border-gray-200 bg-white hover:border-[#6366f1]/40 hover:shadow-md"
                 }`}
               >
-                <img
-                  src={getReviewerAvatar(reviewer.avatar, 128)}
-                  alt={reviewer.name}
-                  className="size-16 rounded-full bg-muted mx-auto mb-3"
-                />
-                <h3 className="font-semibold text-sm text-card-foreground">
-                  {reviewer.name}
-                </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {reviewer.angle}
-                </p>
+                <div className="flex flex-col items-center h-full">
+                  <img
+                    src={getReviewerAvatar(reviewer.avatar, 128)}
+                    alt={reviewer.name}
+                    className="size-14 rounded-full bg-gray-100 mb-2.5"
+                  />
+                  <h3 className="font-semibold text-[13px] text-gray-900 leading-tight">
+                    {reviewer.name}
+                  </h3>
+                  <p className="text-[11px] text-gray-500 mt-1 leading-snug">
+                    {reviewer.angle}
+                  </p>
+                </div>
               </button>
             );
           })}
@@ -135,37 +172,65 @@ export default function ReviewProcessPage() {
             );
             if (!reviewer) return null;
             return (
-              <div className="mt-4 rounded-lg border border-foreground/10 bg-card p-6">
+              <div key={reviewer.id} className="mt-4 rounded-xl border border-gray-200 bg-white p-6 animate-fade-in">
                 <div className="flex items-start gap-5">
                   <img
                     src={getReviewerAvatar(reviewer.avatar, 128)}
                     alt={reviewer.name}
-                    className="size-20 rounded-full bg-muted shrink-0"
+                    className="size-20 rounded-full bg-gray-100 shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2.5 mb-1">
-                      <h3 className="text-lg font-semibold text-card-foreground">
+                      <h3 className="text-lg font-semibold text-gray-900">
                         {reviewer.name}
                       </h3>
-                      <Badge variant="secondary" className="text-xs">
+                      <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
                         {reviewer.role}
-                      </Badge>
+                      </span>
                     </div>
-                    <p className="text-xs text-muted-foreground italic font-mono mb-3">
+                    <p className="text-sm text-[#6366f1] italic mb-3">
                       &ldquo;{reviewer.catchphrase}&rdquo;
                     </p>
-                    <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+                    <p className="text-sm text-gray-600 leading-relaxed mb-4">
                       {reviewer.bio}
                     </p>
+
+                    {/* Excited / Tired of */}
+                    {reviewer.excited && (
+                      <div className="grid md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                          <p className="text-[11px] font-semibold text-[#5558e3] uppercase tracking-wider mb-2">Gets excited about</p>
+                          <ul className="space-y-1.5">
+                            {reviewer.excited.map((item) => (
+                              <li key={item} className="text-[13px] text-gray-600 flex items-start gap-2">
+                                <span className="text-[#5558e3] mt-0.5">+</span>
+                                {item}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div>
+                          <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2">Tired of</p>
+                          <ul className="space-y-1.5">
+                            {reviewer.tiredOf.map((item) => (
+                              <li key={item} className="text-[13px] text-gray-600 flex items-start gap-2">
+                                <span className="text-gray-400 mt-0.5">-</span>
+                                {item}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+
                     <div className="flex flex-wrap gap-1.5">
                       {reviewer.expertise.map((tag) => (
-                        <Badge
+                        <span
                           key={tag}
-                          variant="outline"
-                          className="text-[10px]"
+                          className="text-[11px] font-medium text-gray-500 bg-gray-100 rounded-full px-2.5 py-1"
                         >
                           {tag}
-                        </Badge>
+                        </span>
                       ))}
                     </div>
                   </div>

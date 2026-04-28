@@ -29,10 +29,10 @@ function mapReviews(raw: unknown): Review[] {
   }));
 }
 
-/** Get latest tools (5 for hero + 20 for list) */
+/** Get latest tools for homepage */
 export async function getLatestTools(): Promise<Tool[]> {
   const all = await getTools();
-  return all.slice(0, 25);
+  return all.slice(0, 45);
 }
 
 /** Get latest 12 tools for new homepage */
@@ -811,4 +811,107 @@ export async function getPublishedHeroVariant(): Promise<string | null> {
   // In the future, this could implement proper A/B testing distribution
   const sortedVariants = variants.sort((a, b) => b.trafficPercentage - a.trafficPercentage);
   return sortedVariants[0].variantType;
+}
+
+/** Get all tools with verdict stats for the verdicts page */
+export async function getAllVerdicts() {
+  const tools = await getTools();
+
+  return tools.map((tool) => {
+    const shipCount = tool.reviews.filter((r) => r.verdict === "ship").length;
+    const skipCount = tool.reviews.filter((r) => r.verdict === "skip").length;
+    const verdict = shipCount > skipCount ? "ship" : skipCount > shipCount ? "skip" : "split";
+    const score = tool.reviews.length > 0
+      ? ((shipCount / tool.reviews.length) * 10).toFixed(1)
+      : "0.0";
+
+    return {
+      ...tool,
+      verdict,
+      shipCount,
+      skipCount,
+      score: parseFloat(score),
+      totalReviews: tool.reviews.length,
+      isUnanimous: shipCount === tool.reviews.length || skipCount === tool.reviews.length,
+      isSplit: shipCount === skipCount,
+    };
+  });
+}
+
+/** Get verdict stats for the header */
+export async function getVerdictStats() {
+  const tools = await getAllVerdicts();
+  const shipCount = tools.filter((t) => t.verdict === "ship").length;
+  const skipCount = tools.filter((t) => t.verdict === "skip").length;
+  const unanimousCount = tools.filter((t) => t.isUnanimous).length;
+  const shipRate = tools.length > 0 ? Math.round((shipCount / tools.length) * 100) : 0;
+
+  return {
+    total: tools.length,
+    shipped: shipCount,
+    skipped: skipCount,
+    shipRate,
+    unanimous: unanimousCount,
+  };
+}
+
+/** Get judge behavior stats for sidebar */
+export async function getJudgeBehaviorStats() {
+  const tools = await getTools();
+
+  // Get judge info from static reviewers data
+  const judgeStats = reviewers.map((judge) => {
+    let shipCount = 0;
+    let totalReviews = 0;
+
+    tools.forEach((tool) => {
+      const review = tool.reviews.find((r) => r.reviewer.id === judge.id);
+      if (review) {
+        totalReviews++;
+        if (review.verdict === "ship") {
+          shipCount++;
+        }
+      }
+    });
+
+    const shipRate = totalReviews > 0 ? Math.round((shipCount / totalReviews) * 100) : 0;
+
+    return {
+      id: judge.id,
+      name: judge.name,
+      role: judge.role,
+      shipRate,
+    };
+  });
+
+  return judgeStats;
+}
+
+/** Get category stats for sidebar */
+export async function getCategoryStats() {
+  const tools = await getAllVerdicts();
+  const categoryMap = new Map<string, number>();
+
+  tools.forEach((tool) => {
+    const count = categoryMap.get(tool.category) || 0;
+    categoryMap.set(tool.category, count + 1);
+  });
+
+  return Array.from(categoryMap.entries())
+    .map(([category, count]) => ({ category, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 7);
+}
+
+/** Get most contested tools (3-1 or 2-2 splits) */
+export async function getMostContested() {
+  const tools = await getAllVerdicts();
+  return tools
+    .filter((t) => t.isSplit || (Math.abs(t.shipCount - t.skipCount) === 1 && t.totalReviews === 4))
+    .sort((a, b) => {
+      const aDiff = Math.abs(a.shipCount - a.skipCount);
+      const bDiff = Math.abs(b.shipCount - b.skipCount);
+      return aDiff - bDiff;
+    })
+    .slice(0, 4);
 }

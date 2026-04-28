@@ -34,7 +34,6 @@ export function ReviewVoteButtons({
       });
 
       if (response.ok) {
-        // Track the vote event
         track("review_vote", {
           toolSlug,
           reviewerId,
@@ -57,14 +56,15 @@ export function ReviewVoteButtons({
   };
 
   return (
-    <div className="flex items-center gap-2 pt-2 border-t border-border/50 mt-2">
+    <div className="flex items-center gap-2 pt-3 border-t border-gray-100 mt-1">
+      <span className="text-[11px] text-gray-400 mr-1">Helpful?</span>
       <button
         onClick={() => handleVote("helpful")}
         disabled={hasVoted || isSubmitting}
-        className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-xs transition-colors ${
+        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs transition-colors ${
           hasVoted
-            ? "bg-ship/10 text-ship/50 cursor-not-allowed"
-            : "bg-muted hover:bg-ship/10 hover:text-ship text-muted-foreground"
+            ? "bg-[#eeeefe] text-[#5558e3]/50 cursor-not-allowed"
+            : "bg-gray-100 hover:bg-[#eeeefe] hover:text-[#5558e3] text-gray-500"
         }`}
       >
         <ThumbsUp className="size-3" />
@@ -73,17 +73,17 @@ export function ReviewVoteButtons({
       <button
         onClick={() => handleVote("not_helpful")}
         disabled={hasVoted || isSubmitting}
-        className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-xs transition-colors ${
+        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs transition-colors ${
           hasVoted
-            ? "bg-skip/10 text-skip/50 cursor-not-allowed"
-            : "bg-muted hover:bg-skip/10 hover:text-skip text-muted-foreground"
+            ? "bg-gray-100 text-gray-400/50 cursor-not-allowed"
+            : "bg-gray-100 hover:bg-gray-200 text-gray-500"
         }`}
       >
         <ThumbsDown className="size-3" />
         <span>{notHelpfulCount}</span>
       </button>
       {hasVoted && (
-        <span className="text-[10px] text-muted-foreground ml-auto">Thanks!</span>
+        <span className="text-[11px] text-[#5558e3] ml-auto font-medium">Thanks!</span>
       )}
     </div>
   );

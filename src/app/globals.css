@@ -86,7 +86,7 @@ body {
   --nh-body: #64748b;
   --nh-border: #f1f5f9;
 
-  --background: oklch(1 0 0);
+  --background: #f8fafc;
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -210,4 +210,75 @@ body {
   .hide-below-800 {
     display: none !important;
   }
+}
+
+/* Force light mode for new homepage */
+.force-light-mode,
+.force-light-mode > div {
+  background-color: #f8fafc !important;
+  color: #1a1a1a !important;
+}
+
+/* Verdicts page styles */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.animate-ticker {
+  animation: ticker 60s linear infinite;
+  width: max-content;
+}
+
+/* Featured row styling for verdicts page */
+.featured-row {
+  padding: 32px 0 !important;
+  border-bottom: 1px solid #241830 !important;
+  background: linear-gradient(90deg, oklch(0.40 0.18 335 / 0.06) 0%, transparent 50%);
+}
+
+.featured-row::before {
+  width: 4px !important;
+  background: oklch(0.72 0.28 340) !important;
+  opacity: 1 !important;
+}
+
+/* Line clamping utilities */
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Hide scrollbar but keep scroll functionality */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Fade-in animation for panels */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fade-in 250ms ease-out;
 }

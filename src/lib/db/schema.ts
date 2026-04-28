@@ -47,6 +47,7 @@ export const comments = pgTable("comments", {
   userId: integer("user_id").references(() => users.id).notNull(),
   toolId: integer("tool_id").references(() => tools.id),
   articleSlug: text("article_slug"),
+  parentId: integer("parent_id"),
   text: text("text").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -65,6 +66,13 @@ export const reviewVotes = pgTable("review_votes", {
   reviewerId: text("reviewer_id").notNull(), // 'builder', 'skeptic', 'creator', 'futurist'
   vote: text("vote").notNull(), // 'helpful' or 'not_helpful'
   userId: integer("user_id").references(() => users.id), // Optional, null for anonymous
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const pollVotes = pgTable("poll_votes", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  choice: text("choice").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
