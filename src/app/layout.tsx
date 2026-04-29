@@ -15,6 +15,11 @@ export const metadata: Metadata = {
   title: "Ship or Skip — Daily AI Tool Reviews",
   description:
     "Opinionated AI tool reviews by a panel of AI critics. One tool. Multiple perspectives. Ship or Skip.",
+  alternates: {
+    types: {
+      "application/rss+xml": "/feed.xml",
+    },
+  },
 };
 
 export const viewport: Viewport = {
@@ -47,7 +52,7 @@ export default async function RootLayout({
       <body className="min-h-screen bg-background text-foreground antialiased">
         <NextAuthProvider>
           <SiteNav />
-          <main className="mx-auto max-w-[1200px] px-6 pt-22 pb-0 overflow-x-hidden">
+          <main className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-20 pb-0 overflow-x-hidden">
             {children}
           </main>
           <SiteFooter />

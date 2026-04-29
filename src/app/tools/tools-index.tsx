@@ -269,9 +269,9 @@ export function ToolsIndex({ tools: rawTools, initialCategory }: { tools: ToolRo
         </div>
       </div>
 
-      {/* Column headers */}
+      {/* Column headers — desktop only */}
       <div
-        className="grid items-center gap-4 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400"
+        className="hidden sm:grid items-center gap-4 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400"
         style={{ gridTemplateColumns: "48px 1.6fr 1fr 90px 100px 90px" }}
       >
         <span />
@@ -292,10 +292,11 @@ export function ToolsIndex({ tools: rawTools, initialCategory }: { tools: ToolRo
           {filtered.map((t) => {
             const v = getVerdict(t);
             return (
+              <div key={t.slug}>
+              {/* Desktop: grid row */}
               <Link
-                key={t.slug}
                 href={`/tool/${t.slug}`}
-                className="group grid items-center gap-4 px-4 py-3.5 bg-white border border-gray-200 rounded-xl hover:border-gray-300 hover:shadow-md transition-all"
+                className="group hidden sm:grid items-center gap-4 px-4 py-3.5 bg-white border border-gray-200 rounded-xl hover:border-gray-300 hover:shadow-md transition-all"
                 style={{ gridTemplateColumns: "48px 1.6fr 1fr 90px 100px 90px" }}
               >
                 <ToolTile name={t.name} />
@@ -328,6 +329,22 @@ export function ToolsIndex({ tools: rawTools, initialCategory }: { tools: ToolRo
                 </span>
                 <span className="text-xs text-gray-400 text-right">{t.date}</span>
               </Link>
+              {/* Mobile: compact card */}
+              <Link
+                key={`m-${t.slug}`}
+                href={`/tool/${t.slug}`}
+                className="group flex sm:hidden items-center gap-3 px-3 py-3 bg-white border border-gray-200 rounded-xl hover:border-gray-300 transition-all"
+              >
+                <ToolTile name={t.name} />
+                <div className="flex-1 min-w-0">
+                  <span className="text-sm font-semibold text-gray-900 group-hover:text-[#6366f1] truncate block">{t.name}</span>
+                  <span className="text-[11px] text-gray-500">{t.category}</span>
+                </div>
+                <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${
+                  v === "Ship" ? "text-[#5558e3] bg-[#eeeefe]" : "text-gray-500 bg-gray-100"
+                }`}>{v}</span>
+              </Link>
+              </div>
             );
           })}
         </div>

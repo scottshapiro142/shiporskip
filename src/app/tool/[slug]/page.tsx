@@ -101,12 +101,12 @@ export default async function ToolPage({
   const hallOfFame = allAwards.slice(0, 4);
 
   return (
-    <div className="flex gap-5 items-start">
+    <div className="flex flex-col lg:flex-row gap-5 items-start">
       {/* ═══ MAIN COLUMN ═══ */}
       <div className="flex-1 min-w-0 space-y-4">
 
         {/* ── Hero card ── */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-7">
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-7">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-[12.5px] text-gray-500 mb-4">
             <Link href="/" className="hover:text-[#6366f1] transition-colors">Reviews</Link>
@@ -116,9 +116,9 @@ export default async function ToolPage({
             <span className="text-gray-900">{tool.name}</span>
           </div>
 
-          <div className="flex items-start gap-5">
+          <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5">
             <ToolInitial name={tool.name} />
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 w-full">
               <div className="flex gap-2 items-center mb-2 flex-wrap">
                 {award && (
                   <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5558e3] bg-[#efecff] rounded-full px-2.5 py-1 uppercase tracking-wider">
@@ -130,16 +130,16 @@ export default async function ToolPage({
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <h1 className="text-4xl font-bold text-gray-900 tracking-tight">{tool.name}</h1>
+                <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 tracking-tight">{tool.name}</h1>
                 <ToolBookmarkButton slug={tool.slug} name={tool.name} url={tool.url} category={tool.category} />
               </div>
               <p className="text-base text-gray-600 mt-1.5 leading-relaxed">{tool.tagline}</p>
-              <div className="flex gap-6 mt-4 text-[13px] text-gray-500">
+              <div className="flex flex-wrap gap-3 sm:gap-6 mt-3 sm:mt-4 text-[12px] sm:text-[13px] text-gray-500">
                 <span><b className="text-gray-900 font-semibold">Price</b> — {tool.pricing}</span>
                 <span><b className="text-gray-900 font-semibold">Reviewed</b> — {tool.date}</span>
               </div>
             </div>
-            <div className="flex flex-col gap-2.5 shrink-0 items-end">
+            <div className="flex flex-row sm:flex-col gap-2 sm:gap-2.5 shrink-0 items-start sm:items-end flex-wrap">
               <span className={`text-sm font-semibold px-4 py-1.5 rounded-full ${
                 verdict === "Ship" ? "text-[#5558e3] bg-[#eeeefe]" : "text-gray-500 bg-gray-100"
               }`}>

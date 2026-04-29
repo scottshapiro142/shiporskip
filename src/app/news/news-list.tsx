@@ -81,7 +81,7 @@ export function NewsList({ articles }: { articles: Article[] }) {
           className="block rounded-2xl border border-gray-200 bg-white p-8 mb-8 hover:shadow-md hover:border-gray-300 transition-all group"
         >
           <NewsTag tag={lead.tag} />
-          <h2 className="text-4xl font-bold text-gray-900 tracking-tight leading-tight mt-3.5 mb-3 group-hover:text-[#6366f1] transition-colors" style={{ textWrap: "balance" }}>
+          <h2 className="text-2xl sm:text-4xl font-bold text-gray-900 tracking-tight leading-tight mt-3.5 mb-3 group-hover:text-[#6366f1] transition-colors" style={{ textWrap: "balance" }}>
             {lead.title}
           </h2>
           <p className="text-base text-gray-600 leading-relaxed mb-4 max-w-[720px]" style={{ textWrap: "pretty" }}>
@@ -117,19 +117,19 @@ export function NewsList({ articles }: { articles: Article[] }) {
           <Link
             key={article.slug}
             href={`/news/${article.slug}`}
-            className="group grid items-baseline gap-6 px-5 py-4 bg-white border border-gray-200 rounded-xl hover:border-gray-300 hover:shadow-md transition-all"
+            className="group flex flex-col sm:grid items-baseline gap-3 sm:gap-6 px-4 sm:px-5 py-3 sm:py-4 bg-white border border-gray-200 rounded-xl hover:border-gray-300 hover:shadow-md transition-all"
             style={{ gridTemplateColumns: "110px 1fr 200px" }}
           >
             <NewsTag tag={article.tag} />
             <div className="min-w-0">
-              <h3 className="text-lg font-semibold text-gray-900 leading-snug mb-1 group-hover:text-[#6366f1] transition-colors" style={{ textWrap: "pretty" }}>
+              <h3 className="text-base sm:text-lg font-semibold text-gray-900 leading-snug mb-1 group-hover:text-[#6366f1] transition-colors" style={{ textWrap: "pretty" }}>
                 {article.title}
               </h3>
-              <p className="text-sm text-gray-500 leading-relaxed" style={{ textWrap: "pretty" }}>
+              <p className="text-sm text-gray-500 leading-relaxed hidden sm:block" style={{ textWrap: "pretty" }}>
                 {article.summary}
               </p>
             </div>
-            <div className="text-right">
+            <div className="sm:text-right">
               <ByLine
                 author={article.takes?.[0]?.reviewer?.name || "The Builder"}
                 date={article.date}

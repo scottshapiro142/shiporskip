@@ -47,12 +47,12 @@ export default async function AllToolsPage({
   }));
 
   return (
-    <div className="flex gap-5 items-start">
+    <div className="flex flex-col lg:flex-row gap-5 items-start">
       {/* Main */}
       <div className="flex-1 min-w-0">
         <div className="mb-6">
           <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-1.5">Browse</p>
-          <h1 className="text-4xl font-bold text-gray-900 tracking-tight">AI Tools & Apps</h1>
+          <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 tracking-tight">AI Tools & Apps</h1>
           <p className="text-[15px] text-gray-500 mt-2 max-w-[640px]">
             Every tool the panel has reviewed — sortable by verdict, category, and freshness. {tools.length} tools and counting.
           </p>

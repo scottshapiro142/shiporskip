@@ -44,12 +44,12 @@ export default async function AllNewsPage() {
   const hallOfFame = allAwards.slice(0, 4);
 
   return (
-    <div className="flex gap-5 items-start">
+    <div className="flex flex-col lg:flex-row gap-5 items-start">
       {/* Main column */}
       <div className="flex-1 min-w-0">
         <div className="mb-6">
           <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-1.5">News</p>
-          <h1 className="text-4xl font-bold text-gray-900 tracking-tight">What happened in AI today</h1>
+          <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 tracking-tight">What happened in AI today</h1>
           <p className="text-[15px] text-gray-500 mt-2 max-w-[640px]">
             Editorial reporting from the Ship or Skip panel — opinionated, dated, and signed.
           </p>

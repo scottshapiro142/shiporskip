@@ -126,15 +126,15 @@ export default async function Home() {
   }));
 
   return (
-    <div className="flex gap-6">
+    <div className="flex flex-col lg:flex-row gap-6">
       {/* ═══════════════════════════════════════════
           LEFT COLUMN — main content
           ═══════════════════════════════════════════ */}
       <div className="flex-1 min-w-0 space-y-6">
 
         {/* ── HERO: Featured Award Winner ── */}
-        <div className="rounded-xl border border-gray-200 bg-white p-6">
-          <div className="flex flex-col lg:flex-row gap-6">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
+          <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
             {/* Left: Award info */}
             <div className="lg:w-[240px] shrink-0">
               {featuredAward && (
@@ -142,7 +142,7 @@ export default async function Home() {
                   &#127942; SHIPPY AWARD WINNER
                 </span>
               )}
-              <h1 className="text-3xl font-bold text-gray-900 mt-1">
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-1">
                 {featuredTool?.name}
               </h1>
               <p className="text-sm text-gray-500 mt-1.5 leading-relaxed">
@@ -161,10 +161,10 @@ export default async function Home() {
               </div>
             </div>
 
-            {/* Right: Reviewer quotes */}
-            <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-3">
+            {/* Desktop: Full reviewer quote cards */}
+            <div className="flex-1 hidden sm:grid grid-cols-1 md:grid-cols-3 gap-3">
               {featuredTool?.reviews.slice(0, 3).map((review) => (
-                <div key={review.reviewer.id} className="rounded-lg border border-gray-100 bg-gray-50/60 p-4">
+                <div key={review.reviewer.id} className="rounded-lg border border-gray-100 bg-gray-50/60 p-3 sm:p-4">
                   <div className="flex items-center gap-2 mb-2.5">
                     <span
                       className="size-2 rounded-full"
@@ -180,11 +180,31 @@ export default async function Home() {
                 </div>
               ))}
             </div>
+
+            {/* Mobile: Compact verdict teaser row */}
+            <div className="flex sm:hidden flex-wrap gap-3 mt-1">
+              {featuredTool?.reviews.slice(0, 3).map((review) => (
+                <span key={review.reviewer.id} className="inline-flex items-center gap-1.5">
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: reviewerColor(review.reviewer.id) }}
+                  />
+                  <span className="text-[12px] font-semibold text-gray-500">
+                    {review.reviewer.name.replace("The ", "")}
+                  </span>
+                  <span className={`text-[11px] font-bold ${
+                    review.verdict === "ship" ? "text-[#5558e3]" : "text-gray-400"
+                  }`}>
+                    {review.verdict === "ship" ? "Ship" : "Skip"}
+                  </span>
+                </span>
+              ))}
+            </div>
           </div>
           <div className="flex items-center justify-between mt-4">
             <Link
               href={`/tool/${featuredTool?.slug}`}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#6c5ce7] hover:bg-[#5a4bd1] text-white px-6 py-2.5 text-sm font-medium transition-colors ml-auto"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#6c5ce7] hover:bg-[#5a4bd1] text-white px-5 sm:px-6 py-2.5 text-sm font-medium transition-colors sm:ml-auto"
             >
               Read Review <ArrowRight className="size-3.5" />
             </Link>
@@ -195,7 +215,7 @@ export default async function Home() {
         <TrendingTicker items={trendingNews} />
 
         {/* ── REVIEWER SPOTLIGHT ── */}
-        <div className="rounded-xl border border-gray-200 bg-white px-6 py-5 flex flex-col md:flex-row items-start md:items-center gap-5">
+        <div className="rounded-xl border border-gray-200 bg-white px-4 sm:px-6 py-4 sm:py-5 flex flex-col md:flex-row items-start md:items-center gap-4 sm:gap-5">
           <div className="flex items-center gap-4 shrink-0">
             <img
               src={getReviewerAvatar(spotlightReviewer.avatar, 64)}
@@ -221,14 +241,14 @@ export default async function Home() {
 
         {/* ── FEATURED REVIEWS ── */}
         <div>
-          <h2 className="text-xl font-bold text-gray-900 mb-5">Featured Reviews</h2>
+          <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-4 sm:mb-5">Featured Reviews</h2>
 
           {dateGroups.map((group) => (
             <div key={group.label} className="mb-8">
               <h3 className="text-sm font-medium text-gray-500 mb-3 pb-2 border-b border-gray-100">
                 {group.label}
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {group.tools.slice(0, 4).map((tool) => {
                   const shipCount = tool.reviews.filter((r) => r.verdict === "ship").length;
                   const skipCount = tool.reviews.length - shipCount;
@@ -236,20 +256,20 @@ export default async function Home() {
                     <Link
                       key={tool.slug}
                       href={`/tool/${tool.slug}`}
-                      className="group rounded-xl border border-gray-200 bg-white p-4 hover:shadow-md hover:border-gray-300 transition-all"
+                      className="group rounded-xl border border-gray-200 bg-white p-3 sm:p-4 hover:shadow-md hover:border-gray-300 transition-all"
                     >
-                      <div className="flex items-start gap-3 mb-3">
+                      <div className="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
                         <ToolInitial name={tool.name} />
                         <div className="min-w-0">
-                          <h4 className="text-sm font-bold text-gray-900 group-hover:text-[#6c5ce7] transition-colors truncate">
+                          <h4 className="text-xs sm:text-sm font-bold text-gray-900 group-hover:text-[#6c5ce7] transition-colors truncate">
                             {tool.name}
                           </h4>
-                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                          <span className="text-[9px] sm:text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                             {tool.category}
                           </span>
                         </div>
                       </div>
-                      <p className="text-xs text-gray-500 leading-relaxed line-clamp-2 mb-3">
+                      <p className="text-[11px] sm:text-xs text-gray-500 leading-relaxed line-clamp-2 mb-2 sm:mb-3 hidden sm:block">
                         {tool.tagline}
                       </p>
                       <div className="flex items-center justify-between">

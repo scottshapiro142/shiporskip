@@ -17,7 +17,7 @@ const companyLinks = [
 ];
 
 const resourceLinks = [
-  { href: "/news", label: "RSS Feed" },
+  { href: "/feed.xml", label: "RSS Feed" },
   { href: "/news", label: "Newsletter" },
   { href: "/ask", label: "API" },
   { href: "/reviews", label: "Privacy Policy" },
@@ -27,7 +27,7 @@ const resourceLinks = [
 export function SiteFooter() {
   return (
     <footer className="border-t border-gray-200 bg-white mt-16">
-      <div className="mx-auto max-w-[1200px] px-6 py-12">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 py-8 sm:py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div>
