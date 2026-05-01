@@ -1,15 +1,22 @@
-import { auth } from "@/lib/auth";
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
+import { auth } from '@/lib/auth'
 
-export default auth((req) => {
-  // Admin routes require authentication
-  if (req.nextUrl.pathname.startsWith("/admin")) {
-    if (!req.auth) {
-      return Response.redirect(new URL("/sign-in", req.url));
-    }
+export async function proxy(request: NextRequest) {
+  const session = await auth()
+  const { pathname } = request.nextUrl
+
+  // Logged-in users hitting "/" → redirect to "/home"
+  if (pathname === '/' && session?.user) {
+    return NextResponse.redirect(new URL('/home', request.url))
   }
-});
 
-export const config = {
-  // Match all paths except for static files and images
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
-};
+  // Logged-out users hitting "/home" → redirect to "/"
+  if (pathname === '/home' && !session?.user) {
+    return NextResponse.redirect(new URL('/', request.url))
+  }
+
+  const response = NextResponse.next()
+  response.headers.set('x-pathname', pathname)
+  return response
+}
