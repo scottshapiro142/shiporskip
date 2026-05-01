@@ -1,8 +1,7 @@
-import { getLatestTools, getNewsArticles, getFeaturedShippyAward, getAllShippyAwards, getVerdictStats, getMostContested, getCategoryStats, reviewers, getReviewerAvatar } from "@/lib/db/queries";
+import { getLatestTools, getNewsArticles, getFeaturedShippyAward, getVerdictStats, getMostContested, getCategoryStats, reviewers, getReviewerAvatar } from "@/lib/db/queries";
 import Link from "next/link";
 import { ArrowRight, ArrowUp, Minus } from "lucide-react";
 import { TrendingTicker } from "@/components/trending-ticker";
-import { NewsletterSignup } from "@/components/newsletter-signup";
 import { RecentVerdictsFilter } from "@/components/recent-verdicts-filter";
 import { getReviewScore } from "@/lib/data";
 
@@ -49,11 +48,10 @@ function reviewerColor(id: string) {
 }
 
 export default async function Home() {
-  const [tools, newsArticles, featuredAward, allAwards, verdictStats, mostContested, categoryStats] = await Promise.all([
+  const [tools, newsArticles, featuredAward, verdictStats, mostContested, categoryStats] = await Promise.all([
     getLatestTools(),
     getNewsArticles(),
     getFeaturedShippyAward(),
-    getAllShippyAwards(),
     getVerdictStats(),
     getMostContested(),
     getCategoryStats(),
@@ -122,10 +120,7 @@ export default async function Home() {
             <p className="mt-3 text-[15px] text-gray-500 leading-relaxed max-w-xl">
               We test AI tools so you don&apos;t have to. Every day our panel puts a new tool through real-world testing and tells you whether it&apos;s worth your time — ship it or skip it. {tools.length.toLocaleString()} tools reviewed and counting.
             </p>
-            <div className="mt-5 flex flex-col sm:flex-row gap-3 sm:items-center">
-              <div className="flex-1 max-w-sm">
-                <NewsletterSignup />
-              </div>
+            <div className="mt-5">
               <Link
                 href="/tools"
                 className="inline-flex items-center gap-1.5 text-sm text-[#6c5ce7] hover:text-[#5a4bd1] font-medium transition-colors whitespace-nowrap"
