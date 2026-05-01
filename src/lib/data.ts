@@ -66,6 +66,70 @@ export function getReviewerAvatar(seed: string, size = 64): string {
   return `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(seed)}&size=${size}`;
 }
 
+/**
+ * Compute a 0-100 conviction score for a single review.
+ *
+ * The score reflects how strongly the reviewer feels about the verdict, derived
+ * from the language in their take. 100 = strongest endorsement, 50 = neutral /
+ * hedged, 0 = strongest rejection. Ship verdicts land above 50, skip verdicts
+ * below — but a hedged ship can score lower than a vehement skip, by design.
+ *
+ * Signals:
+ *   - Verdict sets the baseline (ship → 70, skip → 30).
+ *   - Positive/negative phrases push the score outward.
+ *   - Hedging language ("but", "depends", "if you…") pulls toward 50.
+ *   - Very short takes are softened toward neutral (less conviction).
+ */
+const POSITIVE_PHRASES = [
+  "love", "best", "amazing", "excellent", "perfect", "fantastic", "great",
+  "brilliant", "incredible", "essential", "indispensable", "powerful",
+  "useful", "reliable", "solid", "smooth", "delightful", "no-brainer",
+  "underrated", "killer", "winner", "saves me", "saved me", "saves hours",
+  "10x", "game changer", "game-changer", "impressive", "shockingly good",
+  "genuinely useful", "actually works",
+];
+
+const NEGATIVE_PHRASES = [
+  "worst", "terrible", "awful", "horrible", "broken", "buggy", "overpriced",
+  "disappointing", "avoid", "abandoned", "garbage", "useless", "hype",
+  "over-engineered", "bloat", "dealbreaker", "deal-breaker", "falls apart",
+  "not worth", "wouldn't recommend", "can't trust", "burned by",
+  "lopsided", "concerning", "concerns", "risky", "fragile",
+];
+
+const HEDGE_PHRASES = [
+  "but ", "however", "although", "depends", "maybe", "kinda", " if you",
+  "caveat", "trade-off", "tradeoff", "mixed", "depends on", "for now",
+  "we'll see", "jury's still out", "it's not", "not yet",
+];
+
+export function getReviewScore(review: Review): number {
+  const text = (review.take ?? "").toLowerCase();
+  let score = review.verdict === "ship" ? 70 : 30;
+
+  let posHits = 0;
+  for (const phrase of POSITIVE_PHRASES) if (text.includes(phrase)) posHits++;
+  let negHits = 0;
+  for (const phrase of NEGATIVE_PHRASES) if (text.includes(phrase)) negHits++;
+  let hedgeHits = 0;
+  for (const phrase of HEDGE_PHRASES) if (text.includes(phrase)) hedgeHits++;
+
+  score += Math.min(posHits * 4, 20);
+  score -= Math.min(negHits * 4, 20);
+
+  // Hedging pulls the score toward 50 (less conviction).
+  const pull = Math.min(hedgeHits * 3, 12);
+  if (score > 50) score = Math.max(50, score - pull);
+  else if (score < 50) score = Math.min(50, score + pull);
+
+  // Very short takes carry less weight — soften toward 50.
+  if (text.length > 0 && text.length < 80) {
+    score = Math.round(score * 0.85 + 50 * 0.15);
+  }
+
+  return Math.max(1, Math.min(99, Math.round(score)));
+}
+
 export const reviewers: Reviewer[] = [
   {
     id: "builder",
