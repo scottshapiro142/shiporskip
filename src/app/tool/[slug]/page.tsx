@@ -1,5 +1,4 @@
 import { getToolBySlug, getRelatedTools, getReviewerAvatar, getShippyAwardForTool, getAllReviewVoteCounts, getLatestTools, getAllShippyAwards } from "@/lib/db/queries";
-import { getReviewScore } from "@/lib/data";
 import { CommunitySection } from "@/components/community-section";
 import { ToolBookmarkButton } from "./bookmark-button";
 import { ReviewVoteButtons } from "@/components/review-vote-buttons";
@@ -94,38 +93,6 @@ export default async function ToolPage({
   const verdict = shipCount > skipCount ? "Ship" : "Skip";
   const related = await getRelatedTools(tool.category, tool.slug);
 
-  const reviewScores = tool.reviews.map((r) => getReviewScore(r));
-  const aggregateScore = reviewScores.length
-    ? Math.round(reviewScores.reduce((a, b) => a + b, 0) / reviewScores.length)
-    : 50;
-  const productSchema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: tool.name,
-    description: tool.tagline,
-    url: tool.url,
-    category: tool.category,
-    offers: { "@type": "Offer", priceCurrency: "USD", price: tool.pricing },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: aggregateScore,
-      bestRating: 100,
-      worstRating: 0,
-      ratingCount: tool.reviews.length,
-    },
-    review: tool.reviews.map((r, i) => ({
-      "@type": "Review",
-      author: { "@type": "Person", name: r.reviewer.name },
-      reviewRating: {
-        "@type": "Rating",
-        ratingValue: reviewScores[i],
-        bestRating: 100,
-        worstRating: 0,
-      },
-      reviewBody: r.take,
-    })),
-  };
-
   // Sidebar data
   const recentVerdicts = allTools.slice(0, 5).map((t) => {
     const ships = t.reviews.filter((r) => r.verdict === "ship").length;
@@ -135,10 +102,6 @@ export default async function ToolPage({
 
   return (
     <div className="flex flex-col lg:flex-row gap-5 items-start">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
-      />
       {/* ═══ MAIN COLUMN ═══ */}
       <div className="flex-1 min-w-0 space-y-4">
 
@@ -234,7 +197,7 @@ export default async function ToolPage({
                 <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${
                   review.verdict === "ship" ? "text-[#5558e3] bg-[#eeeefe]" : "text-gray-500 bg-gray-100"
                 }`}>
-                  {review.verdict === "ship" ? "Ship" : "Skip"} · {getReviewScore(review)}/100
+                  {review.verdict === "ship" ? "Ship" : "Skip"}
                 </span>
               </div>
 

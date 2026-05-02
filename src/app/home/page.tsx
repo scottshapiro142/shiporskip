@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight, ArrowUp, Minus } from "lucide-react";
 import { TrendingTicker } from "@/components/trending-ticker";
 import { RecentVerdictsFilter } from "@/components/recent-verdicts-filter";
-import { getReviewScore } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
@@ -266,7 +265,7 @@ export default async function Home() {
                     <span className={`ml-2 text-[10px] font-bold ${
                       contrarianReview.verdict === "ship" ? "text-green-600" : "text-gray-400"
                     }`}>
-                      {contrarianReview.verdict === "ship" ? "Ship" : "Skip"} · {getReviewScore(contrarianReview)}/100
+                      {contrarianReview.verdict === "ship" ? "Ship" : "Skip"}
                     </span>
                   </div>
                 </div>
@@ -294,10 +293,10 @@ export default async function Home() {
                       {review.take}
                     </p>
                   </div>
-                  <span className={`text-[10px] font-bold shrink-0 ${
+                  <span className={`text-[10px] font-bold shrink-0 uppercase tracking-wider ${
                     review.verdict === "ship" ? "text-green-600" : "text-gray-400"
                   }`}>
-                    {getReviewScore(review)}/100
+                    {review.verdict === "ship" ? "Ship" : "Skip"}
                   </span>
                 </div>
               ))}
