@@ -96,7 +96,7 @@ const processSteps = [
     step: "04",
     title: "Verdict",
     description:
-      "Ship or Skip. No 7/10 scores, no \"it depends\" hedging. Each reviewer commits to a verdict and backs it up with a specific take.",
+      "Ship or Skip, plus a calibrated score out of 100. Each reviewer commits to a verdict, shows the strength of that verdict, and backs it up with a specific take.",
   },
   {
     step: "05",
@@ -106,7 +106,7 @@ const processSteps = [
   },
 ];
 
-export default function ReviewProcessPage() {
+export default function AboutPage() {
   const [expandedReviewer, setExpandedReviewer] = useState<string | null>(null);
 
   return (
@@ -114,17 +114,86 @@ export default function ReviewProcessPage() {
       {/* Hero */}
       <section className="pt-8">
         <p className="text-sm font-mono text-muted-foreground uppercase tracking-widest mb-3">
-          Daily AI Tool Reviews
+          About Ship or Skip
         </p>
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-[1.1]">
-          One tool. Multiple perspectives.{" "}
-          <span className="text-muted-foreground">Ship or Skip.</span>
+          Cutting through the noise{" "}
+          <span className="text-muted-foreground">in AI tooling.</span>
         </h1>
-        <p className="mt-4 text-lg text-muted-foreground leading-relaxed max-w-xl">
-          No sponsorships. No affiliate links. No scores out of 10. Seven
-          perspectives and a binary verdict — Ship or Skip.
+        <p className="mt-5 text-lg text-muted-foreground leading-relaxed max-w-2xl">
+          A new AI tool launches every few hours. Most are wrappers. Some are
+          breakthroughs. Ship or Skip exists to tell you which is which — fast,
+          honest, and from multiple expert angles.
         </p>
       </section>
+
+      {/* What We Do */}
+      <section>
+        <h2 className="text-sm font-mono text-muted-foreground uppercase tracking-widest mb-6">
+          What We Do
+        </h2>
+        <div className="grid md:grid-cols-3 gap-5">
+          {[
+            {
+              title: "Daily Reviews",
+              description:
+                "Every day we pick one AI tool, put it through real-world testing, and publish a verdict. No backlog, no delays — if it's worth talking about, we cover it.",
+            },
+            {
+              title: "Binary Verdicts",
+              description:
+                "Ship or Skip, with a 0-100 score to show confidence and severity. No vague 7/10 hedging — each reviewer commits to a clear verdict backed by a specific take.",
+            },
+            {
+              title: "Multiple Perspectives",
+              description:
+                "Seven reviewers evaluate every tool from different angles — engineering, design, business viability, product completeness. Disagreements are a feature.",
+            },
+          ].map((item) => (
+            <div
+              key={item.title}
+              className="rounded-xl border border-border bg-card p-5"
+            >
+              <h3 className="font-semibold text-foreground mb-2">
+                {item.title}
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {item.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Why We Built This */}
+      <section>
+        <h2 className="text-sm font-mono text-muted-foreground uppercase tracking-widest mb-6">
+          Why We Built This
+        </h2>
+        <div className="space-y-4 max-w-2xl text-sm text-muted-foreground leading-relaxed">
+          <p>
+            The AI tool landscape moves faster than any individual can track.
+            Product Hunt launches 20+ AI tools a day. Twitter threads hype tools
+            that break on the second prompt. Review sites bury their verdicts
+            behind affiliate links and SEO filler.
+          </p>
+          <p>
+            We wanted something different: reviews that are fast enough to be
+            relevant, honest enough to be useful, and structured enough to
+            actually help you decide. No sponsorships, no affiliate links, no
+            partnerships influencing verdicts. Just a panel of reviewers who care
+            about craft, tested against real use cases, publishing a clear
+            signal every day.
+          </p>
+          <p>
+            Ship or Skip is itself built with AI — the reviews, video demos, and
+            site are automated end-to-end. We think the best way to review AI
+            tools is to be practitioners, not just observers.
+          </p>
+        </div>
+      </section>
+
+      <Separator />
 
       {/* The Panel — interactive cards */}
       <section>
@@ -242,10 +311,10 @@ export default function ReviewProcessPage() {
 
       <Separator />
 
-      {/* The Process */}
+      {/* How We Review */}
       <section>
         <h2 className="text-sm font-mono text-muted-foreground uppercase tracking-widest mb-8">
-          The Process
+          How We Review
         </h2>
         <div className="space-y-6">
           {processSteps.map((step) => (

@@ -6,7 +6,7 @@ import { insertNewsArticle, insertTool } from "@/lib/db/queries";
 
 export const maxDuration = 120; // 2 minutes - parallel processing should be much faster
 
-export async function POST(request: NextRequest) {
+export async function GET(request: NextRequest) {
   // Verify cron secret
   const authHeader = request.headers.get("authorization");
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {

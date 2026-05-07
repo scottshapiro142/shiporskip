@@ -322,7 +322,10 @@ ${REVIEWER_CONTEXT}
   Pick 3-4 of the 7 reviewers — not all are required.
 
   CRITICAL REVIEW GUIDELINES:
-  - Each reviewer gives a "ship" or "skip" verdict and a 2-3 sentence take.
+  - Each reviewer gives a numeric score, a "ship" or "skip" verdict, and a 2-3 sentence take.
+  - The score is an integer from 0-100 and must match the verdict: 60-100 means "ship"; 0-59 means "skip".
+  - Score calibration: 90-100 exceptional, 80-89 strong ship, 70-79 solid ship, 60-69 weak ship, 40-59 flawed skip, 20-39 hard skip, 0-19 actively avoid.
+  - The score should reflect THAT REVIEWER'S persona, not the panel consensus. Disagreement in both verdict and score is encouraged.
   - Write each take IN CHARACTER using that reviewer's specific voice, values, and pet peeves from their persona above.
   - The Builder should name the primitive and evaluate DX. The Skeptic should stress-test claims. The Creator should measure time saved. The Futurist should map the landscape position.
   - Disagreement is encouraged. Not every tool deserves a "ship" from everyone.

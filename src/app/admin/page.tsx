@@ -11,8 +11,8 @@ import {
   Newspaper,
   ThumbsUp,
   AlertCircle,
-  ArrowUpRight,
   Trophy,
+  Video,
 } from "lucide-react";
 
 function StatCard({
@@ -68,6 +68,13 @@ export default async function AdminPage() {
           </p>
         </div>
         <div className="flex items-center gap-3">
+          <Link
+            href="/admin/videos"
+            className="flex items-center gap-2 text-sm bg-secondary text-secondary-foreground px-4 py-2 rounded-md hover:bg-secondary/80 transition-colors"
+          >
+            <Video className="size-4" />
+            Video Studio
+          </Link>
           <Link
             href="/admin/hero"
             className="flex items-center gap-2 text-sm bg-foreground text-background px-4 py-2 rounded-md hover:bg-foreground/90 transition-colors"

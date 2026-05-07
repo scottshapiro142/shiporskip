@@ -129,41 +129,40 @@ export default async function AdminUsersPage() {
             {users.map((user) => (
               <div
                 key={user.id}
-                className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors"
+                className="p-4 hover:bg-muted/30 transition-colors"
               >
-                <div className="flex items-center gap-3">
-                  <img
-                    src={`https://api.dicebear.com/9.x/adventurer/svg?seed=${user.avatar}&size=64`}
-                    alt={user.name}
-                    className="size-9 rounded-full bg-muted"
-                  />
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-medium">{user.name}</p>
-                      {roleBadge(user.role)}
-                      {statusBadge(user.status)}
+                <div className="flex items-start gap-4">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <img
+                      src={`https://api.dicebear.com/9.x/adventurer/svg?seed=${user.avatar}&size=64`}
+                      alt={user.name}
+                      className="size-10 rounded-full bg-muted flex-shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 flex-wrap mb-1">
+                        <p className="text-sm font-medium">{user.name}</p>
+                        {roleBadge(user.role)}
+                        {statusBadge(user.status)}
+                      </div>
+                      <p className="text-xs text-muted-foreground break-all">
+                        {user.email}
+                      </p>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      {user.email}
-                    </p>
                   </div>
-                </div>
-                <div className="flex items-center gap-6 text-xs text-muted-foreground">
-                  <div className="flex items-center gap-1" title="Comments">
-                    <MessageSquare className="size-3" />
-                    {user.comments}
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground flex-shrink-0">
+                    <div className="flex items-center gap-1" title="Comments">
+                      <MessageSquare className="size-3 flex-shrink-0" />
+                      <span>{user.comments}</span>
+                    </div>
+                    <div className="flex items-center gap-1" title="Votes">
+                      <ThumbsUp className="size-3 flex-shrink-0" />
+                      <span>{user.votes}</span>
+                    </div>
+                    <div className="flex items-center gap-1" title="Favorites">
+                      <Star className="size-3 flex-shrink-0" />
+                      <span>{user.favorites}</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1" title="Votes">
-                    <ThumbsUp className="size-3" />
-                    {user.votes}
-                  </div>
-                  <div className="flex items-center gap-1" title="Favorites">
-                    <Star className="size-3" />
-                    {user.favorites}
-                  </div>
-                  <span className="font-mono w-16 text-right">
-                    {user.lastActive}
-                  </span>
                 </div>
               </div>
             ))}

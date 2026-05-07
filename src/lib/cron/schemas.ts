@@ -56,6 +56,12 @@ const toolReviewSchema = z.object({
   reviewerRole: z.string(),
   reviewerAvatar: z.string(),
   verdict: z.enum(["ship", "skip"]),
+  score: z
+    .number()
+    .int()
+    .min(0)
+    .max(100)
+    .describe("Reviewer score from 0-100. Must match verdict: 60-100 ship, 0-59 skip."),
   take: z.string().describe("2-3 sentence review"),
 });
 

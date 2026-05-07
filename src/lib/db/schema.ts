@@ -76,6 +76,55 @@ export const pollVotes = pgTable("poll_votes", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const newsletterWaitlist = pgTable("newsletter_waitlist", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const blogPosts = pgTable("blog_posts", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull(),
+  content: text("content").notNull(), // markdown
+  contentHtml: text("content_html"), // HTML from Arvow
+  metaDescription: text("meta_description"),
+  focusKeyword: text("focus_keyword"),
+  tags: jsonb("tags"), // string[]
+  thumbnailUrl: text("thumbnail_url"),
+  thumbnailAlt: text("thumbnail_alt"),
+  arvowId: text("arvow_id"),
+  weekStart: text("week_start"),
+  status: text("status").notNull().default("published"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const videos = pgTable("videos", {
+  id: serial("id").primaryKey(),
+  type: text("type").notNull(), // 'best-tool', 'news-roundup', 'custom'
+  weekStart: text("week_start").notNull(),
+  title: text("title").notNull(),
+  script: text("script").notNull(),
+  provider: text("provider").notNull().default("heygen"),
+  generationMode: text("generation_mode").notNull().default("legacy-avatar"), // legacy-avatar, avatar-iv, motion-avatar
+  heygenVideoId: text("heygen_video_id"),
+  motionAvatarId: text("motion_avatar_id"),
+  sourceAvatarId: text("source_avatar_id"),
+  imageUrl: text("image_url"),
+  voiceId: text("voice_id"),
+  prompt: text("prompt"),
+  motionPrompt: text("motion_prompt"),
+  aspectRatio: text("aspect_ratio").notNull().default("16:9"),
+  resolution: text("resolution").notNull().default("1080p"),
+  videoUrl: text("video_url"),
+  thumbnailUrl: text("thumbnail_url"),
+  duration: integer("duration"),
+  status: text("status").notNull().default("draft"), // draft, pending, generating, completed, failed
+  providerPayload: jsonb("provider_payload"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const submissions = pgTable("submissions", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),

@@ -1,0 +1,14 @@
+{"type":"server-started","port":61591,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:61591","screen_dir":"/Users/scottshapiro/ship-or-skip/.superpowers/brainstorm/69615-1777651393/content","state_dir":"/Users/scottshapiro/ship-or-skip/.superpowers/brainstorm/69615-1777651393/state"}
+{"type":"screen-added","file":"/Users/scottshapiro/ship-or-skip/.superpowers/brainstorm/69615-1777651393/content/landing-sections.html"}
+{"source":"user-event","type":"click","text":"1\n    \n      Hero\n      What Ship or Skip is, primary CTA (sign up), secondary CTA (newsletter). The big first impression.","choice":"hero","id":null,"timestamp":1777651464918}
+{"source":"user-event","type":"click","text":"1\n    \n      Hero\n      What Ship or Skip is, primary CTA (sign up), secondary CTA (newsletter). The big first impression.","choice":"hero","id":null,"timestamp":1777651469469}
+{"source":"user-event","type":"click","text":"1\n    \n      Hero\n      What Ship or Skip is, primary CTA (sign up), secondary CTA (newsletter). The big first impression.","choice":"hero","id":null,"timestamp":1777651475460}
+{"source":"user-event","type":"click","text":"3\n    \n      \"Your Voice Matters\" CTA\n      Show community vs panel stats. \"The panel said Skip. 73% of users disagree.\" Sign up to weigh in.","choice":"community-voice","id":null,"timestamp":1777651481813}
+{"source":"user-event","type":"click","text":"4\n    \n      Meet the Panel (brief)\n      Avatars + one-line descriptions of the 7 reviewers. Links to full \"How It Works\" page.","choice":"panel-strip","id":null,"timestamp":1777651482846}
+{"source":"user-event","type":"click","text":"6\n    \n      Stats / Social Proof\n      Numbers that build credibility: tools reviewed, community votes cast, reviews written. \"Join X users.\"","choice":"stats","id":null,"timestamp":1777651488466}
+{"source":"user-event","type":"click","text":"7\n    \n      Newsletter Band\n      Dark section with newsletter signup for people who aren't ready to create an account yet.","choice":"newsletter","id":null,"timestamp":1777651490552}
+{"source":"user-event","type":"click","text":"8\n    \n      \"How It Works\" Teaser\n      3-step visual: Submit a tool → 7 critics review it → Community weighs in. Links to full page.","choice":"how-it-works-teaser","id":null,"timestamp":1777651491310}
+{"type":"screen-added","file":"/Users/scottshapiro/ship-or-skip/.superpowers/brainstorm/69615-1777651393/content/landing-layout.html"}
+{"type":"screen-added","file":"/Users/scottshapiro/ship-or-skip/.superpowers/brainstorm/69615-1777651393/content/landing-layout-v2.html"}
+{"type":"screen-added","file":"/Users/scottshapiro/ship-or-skip/.superpowers/brainstorm/69615-1777651393/content/waiting.html"}
+{"type":"server-stopped","reason":"idle timeout"}

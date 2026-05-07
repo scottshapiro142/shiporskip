@@ -1,7 +1,23 @@
 import { NextResponse } from "next/server";
 import { db, schema } from "@/lib/db";
-import { eq, sql } from "drizzle-orm";
+import { eq, or, sql } from "drizzle-orm";
 import { auth } from "@/lib/auth";
+
+/** Find user by session ID — handles both credentials (DB id) and OAuth (nextAuthId) */
+async function findUser(sessionUserId: string) {
+  const idAsInt = parseInt(sessionUserId, 10);
+  const rows = await db
+    .select({ id: schema.users.id })
+    .from(schema.users)
+    .where(
+      or(
+        eq(schema.users.nextAuthId, sessionUserId),
+        ...(Number.isFinite(idAsInt) ? [eq(schema.users.id, idAsInt)] : [])
+      )
+    )
+    .limit(1);
+  return rows[0] ?? null;
+}
 
 export async function GET() {
   const session = await auth();
@@ -21,17 +37,12 @@ export async function GET() {
   // Check if current user has voted
   let userChoice: string | null = null;
   if (session?.user?.id) {
-    const users = await db
-      .select({ id: schema.users.id })
-      .from(schema.users)
-      .where(eq(schema.users.nextAuthId, session.user.id))
-      .limit(1);
-
-    if (users.length > 0) {
+    const user = await findUser(session.user.id);
+    if (user) {
       const existing = await db
         .select({ choice: schema.pollVotes.choice })
         .from(schema.pollVotes)
-        .where(eq(schema.pollVotes.userId, users[0].id))
+        .where(eq(schema.pollVotes.userId, user.id))
         .limit(1);
       if (existing.length > 0) userChoice = existing[0].choice;
     }
@@ -52,13 +63,8 @@ export async function POST(request: Request) {
   }
 
   // Find user
-  const users = await db
-    .select({ id: schema.users.id })
-    .from(schema.users)
-    .where(eq(schema.users.nextAuthId, session.user.id))
-    .limit(1);
-
-  if (users.length === 0) {
+  const user = await findUser(session.user.id);
+  if (!user) {
     return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
 
@@ -66,7 +72,7 @@ export async function POST(request: Request) {
   const existing = await db
     .select({ id: schema.pollVotes.id })
     .from(schema.pollVotes)
-    .where(eq(schema.pollVotes.userId, users[0].id))
+    .where(eq(schema.pollVotes.userId, user.id))
     .limit(1);
 
   if (existing.length > 0) {
@@ -74,7 +80,7 @@ export async function POST(request: Request) {
   }
 
   await db.insert(schema.pollVotes).values({
-    userId: users[0].id,
+    userId: user.id,
     choice,
   });
 

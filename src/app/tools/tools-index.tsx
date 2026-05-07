@@ -204,6 +204,8 @@ function normalizeCategory(cat: string): string {
 
 const VERDICTS = ["All verdicts", "Ship", "Skip"];
 
+const PAGE_SIZE = 20;
+
 export function ToolsIndex({ tools: rawTools, initialCategory }: { tools: ToolRow[]; initialCategory: string | null }) {
   // Normalize categories
   const tools = useMemo(() => rawTools.map((t) => ({ ...t, category: normalizeCategory(t.category) })), [rawTools]);
@@ -211,6 +213,7 @@ export function ToolsIndex({ tools: rawTools, initialCategory }: { tools: ToolRo
   const [cat, setCat] = useState(initialCategory ? normalizeCategory(initialCategory) : "All");
   const [verdict, setVerdict] = useState("All verdicts");
   const [q, setQ] = useState("");
+  const [page, setPage] = useState(1);
 
   // Get unique normalized categories, sorted by count
   const dataCats = useMemo(() => {
@@ -221,6 +224,7 @@ export function ToolsIndex({ tools: rawTools, initialCategory }: { tools: ToolRo
   }, [tools]);
 
   const filtered = useMemo(() => {
+    setPage(1);
     return tools.filter((t) => {
       if (cat !== "All" && t.category !== cat) return false;
       if (verdict !== "All verdicts" && getVerdict(t) !== verdict) return false;
@@ -231,6 +235,9 @@ export function ToolsIndex({ tools: rawTools, initialCategory }: { tools: ToolRo
       return true;
     });
   }, [tools, cat, verdict, q]);
+
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <div>
@@ -289,7 +296,7 @@ export function ToolsIndex({ tools: rawTools, initialCategory }: { tools: ToolRo
         </div>
       ) : (
         <div className="space-y-2">
-          {filtered.map((t) => {
+          {paginated.map((t) => {
             const v = getVerdict(t);
             return (
               <div key={t.slug}>
@@ -350,8 +357,54 @@ export function ToolsIndex({ tools: rawTools, initialCategory }: { tools: ToolRo
         </div>
       )}
 
-      <p className="text-center text-[13px] text-gray-400 mt-6">
-        {filtered.length} of {tools.length} tools shown
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2 mt-6">
+          <button
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
+            className="px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          >
+            Previous
+          </button>
+          <div className="flex gap-1">
+            {Array.from({ length: totalPages }, (_, i) => i + 1)
+              .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 2)
+              .reduce<(number | "...")[]>((acc, p, idx, arr) => {
+                if (idx > 0 && p - (arr[idx - 1] as number) > 1) acc.push("...");
+                acc.push(p);
+                return acc;
+              }, [])
+              .map((p, i) =>
+                p === "..." ? (
+                  <span key={`ellipsis-${i}`} className="px-2 py-1.5 text-sm text-gray-400">...</span>
+                ) : (
+                  <button
+                    key={p}
+                    onClick={() => setPage(p as number)}
+                    className={`size-8 rounded-lg text-sm font-medium transition-colors ${
+                      page === p
+                        ? "bg-[#6366f1] text-white"
+                        : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                )
+              )}
+          </div>
+          <button
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+            className="px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          >
+            Next
+          </button>
+        </div>
+      )}
+
+      <p className="text-center text-[13px] text-gray-400 mt-3">
+        Showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length} tools
       </p>
     </div>
   );

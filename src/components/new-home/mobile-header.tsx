@@ -25,7 +25,7 @@ const navLinks = [
   { href: "/news", label: "News", icon: Newspaper },
   { href: "/awards", label: "Awards", icon: Trophy },
   { href: "/ask", label: "Ask AI", icon: MessageCircle },
-  { href: "/reviews", label: "Review Process", icon: FileText },
+  { href: "/reviews", label: "About", icon: FileText },
   { href: "/submit", label: "Submit Tool", icon: PlusCircle },
 ];
 

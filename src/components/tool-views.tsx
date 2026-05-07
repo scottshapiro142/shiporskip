@@ -19,10 +19,12 @@ import {
 import Link from "next/link";
 import { getReviewerAvatar } from "@/lib/utils-tools";
 import { ToolIcon } from "@/components/tool-icon";
+import { getReviewScore } from "@/lib/data";
 
 interface ReviewData {
   reviewer: { id: string; name: string; avatar: string; role: string };
   verdict: "ship" | "skip";
+  score?: number;
   take: string;
 }
 
@@ -146,9 +148,9 @@ function GridView({ tools, bookmarks, voteCounts }: { tools: ToolData[]; bookmar
                       className="size-5 rounded-full bg-muted shrink-0"
                     />
                     {r.verdict === "ship" ? (
-                      <span className="text-[9px] font-bold uppercase text-ship">Ship</span>
+                      <span className="text-[9px] font-bold uppercase text-ship">{getReviewScore(r)}/100</span>
                     ) : (
-                      <span className="text-[9px] font-bold uppercase text-skip">Skip</span>
+                      <span className="text-[9px] font-bold uppercase text-skip">{getReviewScore(r)}/100</span>
                     )}
                   </div>
                 ))}
@@ -244,9 +246,9 @@ function ListView({ tools }: { tools: ToolData[] }) {
                           />
                           <span className="text-[10px] text-muted-foreground">{(r.reviewer?.name || "").replace("The ", "")}</span>
                           {r.verdict === "ship" ? (
-                            <span className="text-[9px] font-bold uppercase text-ship">S</span>
+                            <span className="text-[9px] font-bold uppercase text-ship">{getReviewScore(r)}/100</span>
                           ) : (
-                            <span className="text-[9px] font-bold uppercase text-skip">K</span>
+                            <span className="text-[9px] font-bold uppercase text-skip">{getReviewScore(r)}/100</span>
                           )}
                         </div>
                       ))}

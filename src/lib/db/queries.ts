@@ -1,6 +1,7 @@
 import { db, schema } from "./index";
-import { desc, eq, sql, count, gte, and } from "drizzle-orm";
+import { desc, eq, sql, count, gte, and, ilike } from "drizzle-orm";
 import type { Tool, Review, Reviewer, NewsArticle, SentimentSource } from "../data";
+import { getReviewScore } from "../data";
 
 // Reviewers are static — they're the panel personas
 import { reviewers, getReviewerAvatar, getToolIcon } from "../data";
@@ -14,6 +15,7 @@ function mapReviews(raw: unknown): Review[] {
     reviewerRole: string;
     reviewerAvatar: string;
     verdict: "ship" | "skip";
+    score?: number;
     take: string;
   }[];
   return arr.map((r) => ({
@@ -25,6 +27,7 @@ function mapReviews(raw: unknown): Review[] {
       style: "",
     },
     verdict: r.verdict,
+    score: getReviewScore({ verdict: r.verdict, score: r.score }),
     take: r.take,
   }));
 }
@@ -82,6 +85,7 @@ export async function getToolBySlug(slug: string): Promise<Tool | null> {
     summary: row.summary,
     pricing: row.pricing,
     videoUrl: row.videoUrl ?? undefined,
+    aiType: row.aiType,
     sentiment: (row.sentiment as SentimentSource[] | null) ?? undefined,
     reviews: mapReviews(row.reviews),
   };
@@ -822,15 +826,15 @@ export async function getAllVerdicts() {
     const skipCount = tool.reviews.filter((r) => r.verdict === "skip").length;
     const verdict = shipCount > skipCount ? "ship" : skipCount > shipCount ? "skip" : "split";
     const score = tool.reviews.length > 0
-      ? ((shipCount / tool.reviews.length) * 10).toFixed(1)
-      : "0.0";
+      ? Math.round(tool.reviews.reduce((sum, review) => sum + getReviewScore(review), 0) / tool.reviews.length)
+      : 0;
 
     return {
       ...tool,
       verdict,
       shipCount,
       skipCount,
-      score: parseFloat(score),
+      score,
       totalReviews: tool.reviews.length,
       isUnanimous: shipCount === tool.reviews.length || skipCount === tool.reviews.length,
       isSplit: shipCount === skipCount,
@@ -914,4 +918,35 @@ export async function getMostContested() {
       return aDiff - bDiff;
     })
     .slice(0, 4);
+}
+
+/** Find news articles that mention a tool by name */
+export async function getRelatedNews(toolName: string): Promise<{ slug: string; title: string; date: string }[]> {
+  const rows = await db
+    .select({
+      slug: schema.newsArticles.slug,
+      title: schema.newsArticles.title,
+      date: schema.newsArticles.date,
+    })
+    .from(schema.newsArticles)
+    .where(ilike(schema.newsArticles.title, `%${toolName}%`))
+    .orderBy(desc(schema.newsArticles.date))
+    .limit(5);
+  return rows;
+}
+
+/** Get tools in the same category for comparison page candidates */
+export async function getCategoryNeighbors(category: string, excludeSlug: string, limit = 3): Promise<Tool[]> {
+  const rows = await db
+    .select()
+    .from(schema.tools)
+    .where(and(eq(schema.tools.category, category), sql`${schema.tools.slug} != ${excludeSlug}`))
+    .orderBy(desc(schema.tools.createdAt))
+    .limit(limit);
+  return rows.map((row) => ({
+    ...row,
+    videoUrl: row.videoUrl ?? undefined,
+    reviews: mapReviews(row.reviews),
+    sentiment: (row.sentiment as SentimentSource[] | null) ?? undefined,
+  }));
 }

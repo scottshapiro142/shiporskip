@@ -9,6 +9,7 @@ export interface Reviewer {
 export interface Review {
   reviewer: Reviewer;
   verdict: "ship" | "skip";
+  score?: number;
   take: string;
 }
 
@@ -35,6 +36,14 @@ export interface Tool {
   videoUrl?: string;
   aiType?: string;
   sentiment?: SentimentSource[];
+}
+
+export function getReviewScore(review: Pick<Review, "verdict" | "score">): number {
+  if (typeof review.score === "number" && Number.isFinite(review.score)) {
+    return Math.max(0, Math.min(100, Math.round(review.score)));
+  }
+
+  return review.verdict === "ship" ? 78 : 42;
 }
 
 /** Get a favicon/logo URL for any domain */

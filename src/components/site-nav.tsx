@@ -10,7 +10,8 @@ const navLinks = [
   { href: "/tools", label: "AI Tools & Apps" },
   { href: "/news", label: "News" },
   { href: "/awards", label: "Awards" },
-  { href: "/reviews", label: "Review Process" },
+  { href: "/data", label: "Data" },
+  { href: "/reviews", label: "About" },
   { href: "/submit", label: "Submit" },
 ];
 

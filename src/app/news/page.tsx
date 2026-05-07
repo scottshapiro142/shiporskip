@@ -1,6 +1,7 @@
 import { getNewsArticles, getLatestTools, getAllShippyAwards } from "@/lib/db/queries";
 import Link from "next/link";
 import { NewsList } from "./news-list";
+import { NewsletterSignup } from "@/components/newsletter-signup";
 
 export const dynamic = "force-dynamic";
 
@@ -118,18 +119,14 @@ export default async function AllNewsPage() {
 
           {/* Daily Verdict */}
           <div className="rounded-xl border border-gray-200 bg-white p-4">
-            <h3 className="text-[13px] font-bold text-gray-900 mb-1">Daily Verdict</h3>
+            <div className="flex items-center gap-2 mb-1.5">
+              <h3 className="text-[13px] font-bold text-gray-900">Daily Verdict</h3>
+              <span className="text-[10px] font-bold text-amber-600 bg-amber-50 rounded-full px-2 py-0.5 uppercase tracking-wider">Coming Soon</span>
+            </div>
             <p className="text-[13px] text-gray-500 leading-snug mb-3">
-              Get the Ship or Skip verdict in your inbox every morning.
+              We&apos;re building a daily newsletter — one tool, one verdict, straight to your inbox. Join the waitlist and we&apos;ll announce when it launches.
             </p>
-            <input
-              type="email"
-              placeholder="you@email.com"
-              className="w-full rounded-full border border-gray-200 bg-[#fafaff] px-3.5 py-2 text-[13px] text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#6366f1]/20 focus:border-[#6366f1] mb-2"
-            />
-            <button className="w-full rounded-full bg-[#6366f1] hover:bg-[#5558e3] text-white px-4 py-2 text-[13px] font-medium transition-colors">
-              Subscribe
-            </button>
+            <NewsletterSignup />
           </div>
 
           {/* Shippy Hall of Fame */}

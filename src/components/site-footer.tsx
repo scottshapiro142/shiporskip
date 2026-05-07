@@ -11,7 +11,6 @@ const reviewLinks = [
 
 const companyLinks = [
   { href: "/reviews", label: "About" },
-  { href: "/reviews", label: "Review Process" },
   { href: "/awards", label: "Shippy Awards" },
   { href: "/submit", label: "Submit a Tool" },
 ];

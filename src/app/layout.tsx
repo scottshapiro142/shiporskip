@@ -52,7 +52,7 @@ export default async function RootLayout({
       <body className="min-h-screen bg-background text-foreground antialiased">
         <NextAuthProvider>
           <SiteNav />
-          <main className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-20 pb-0 overflow-x-hidden">
+          <main className="mx-auto max-w-[1200px] px-4 sm:px-6 pt-24 pb-0 overflow-x-hidden">
             {children}
           </main>
           <SiteFooter />
