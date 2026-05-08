@@ -20,3 +20,4 @@ out/
 # drizzle
 drizzle/
 .vercel
+.env.production
